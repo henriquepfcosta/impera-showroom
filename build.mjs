@@ -288,13 +288,17 @@ function contato(origem) {
 function abertura() {
   const s = 0.9, tx = 644 - 218.25 * s, ty = -289.8;
   const letras = Object.entries(LOGO.letras).map(([c, d], i) => `<g class="ab-l" style="--i:${i}">${d}</g>`).join('');
-  const sub = LOGO.sub.map((d) => `<path d="${d}"/>`).join('');
+  const sub = LOGO.sub.map((d, i) => `<path class="ab-s" style="--i:${i}" d="${d}"/>`).join('');
+  const subLuz = LOGO.sub.map((d) => `<path d="${d}"/>`).join('');
   return `
 <section class="abertura" id="abertura" aria-label="Impera Incorporações">
   <div class="ab-palco">
     <div class="ab-foto" style="--foto:url('${empresa.fotoResponsavel}')" role="img" aria-label="${esc(empresa.responsavel.nome)}, fundador da Impera"></div>
     <div class="ab-vinheta"></div>
+    <canvas class="ab-po" aria-hidden="true"></canvas>
     <div class="ab-centro">
+      <div class="ab-marca">
+      <div class="ab-ondas" aria-hidden="true"><i></i><i></i><i></i></div>
       <svg class="ab-logo" viewBox="330 -276 630 548" role="img" aria-label="Impera Incorporações">
         <defs>
           <linearGradient id="ab-brilho" gradientUnits="userSpaceOnUse" x1="330" y1="0" x2="960" y2="0" gradientTransform="translate(-760 0)">
@@ -304,6 +308,8 @@ function abertura() {
         <g class="ab-icone" transform="translate(${tx.toFixed(2)} ${ty}) scale(${s})">
           <path class="ab-arco ab-arco-ext" d="${LOGO.arcoExt}" pathLength="1"/>
           <path class="ab-arco ab-arco-int" d="${LOGO.arcoInt}" pathLength="1"/>
+          <path class="ab-arco-luz" d="${LOGO.arcoExt}" pathLength="1"/>
+          <path class="ab-arco-luz ab-arco-luz-int" d="${LOGO.arcoInt}" pathLength="1"/>
           <path class="ab-col ab-col-e" d="${LOGO.colE}"/><path class="ab-col ab-col-d" d="${LOGO.colD}"/><path class="ab-col ab-col-c" d="${LOGO.colC}"/>
         </g>
         <g class="ab-nome">${letras}</g>
@@ -311,9 +317,10 @@ function abertura() {
         <g class="ab-sub">${sub}</g>
         <g class="ab-luz" fill="url(#ab-brilho)" aria-hidden="true">
           <g transform="translate(${tx.toFixed(2)} ${ty}) scale(${s})"><path d="${LOGO.colE}"/><path d="${LOGO.colD}"/><path d="${LOGO.colC}"/></g>
-          ${Object.values(LOGO.letras).join('')}${sub}
+          ${Object.values(LOGO.letras).join('')}${subLuz}
         </g>
       </svg>
+      </div>
       <p class="ab-frase">Credibilidade para construir. Parceria para crescer.</p>
     </div>
     <p class="ab-assina"><strong>${esc(empresa.responsavel.nome)}</strong><span>Fundador · ${esc(empresa.responsavel.creci)}</span></p>

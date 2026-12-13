@@ -440,6 +440,33 @@ html.travado { overflow: hidden; }
 .rodar .ab-rolar { opacity: calc(1 - var(--p) * 5); transition: opacity 1s 3.7s; }
 .ab-rolar:hover { color: var(--marfim); }
 .ab-rolar:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 4px; border-radius: 8px; }
+/* movimento contínuo da abertura (depois que a logo se forma) */
+.ab-po { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: calc(1 - var(--p) * 1.5); }
+.ab-marca { position: relative; display: grid; justify-items: center; }
+.viva .ab-marca { animation: ab-flutua 7s ease-in-out infinite; }
+@keyframes ab-flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+/* ondas em forma de arco que saem da logo */
+.ab-ondas { position: absolute; left: 33.1%; top: 1.6%; width: 33.5%; height: 42.6%; pointer-events: none; }
+.ab-ondas i { position: absolute; inset: 0; border: 1px solid rgba(214, 190, 128, .55); border-radius: 50% 50% 0 0 / 50% 50% 0 0; opacity: 0; transform-origin: 50% 62%; }
+.viva .ab-ondas i { animation: ab-onda-arco 6.6s cubic-bezier(.2, .6, .3, 1) infinite; }
+.viva .ab-ondas i:nth-child(2) { animation-delay: 2.2s; }
+.viva .ab-ondas i:nth-child(3) { animation-delay: 4.4s; }
+@keyframes ab-onda-arco { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(3.1); opacity: 0; } }
+/* ponto de luz que percorre o arco */
+.ab-arco-luz { fill: none; stroke: #fff1cf; stroke-width: 3.6; stroke-linecap: round; stroke-dasharray: .06 .94; stroke-dashoffset: 1; opacity: 0; filter: drop-shadow(0 0 4px rgba(255, 226, 160, .9)); }
+.viva .ab-arco-luz { opacity: 1; animation: ab-cometa 5.5s linear infinite; }
+.viva .ab-arco-luz-int { stroke-width: 3; animation-direction: reverse; animation-duration: 7s; }
+@keyframes ab-cometa { to { stroke-dashoffset: 0; } }
+/* onda que passa pelas letras */
+.viva .ab-l { animation: ab-onda-letra 6s ease-in-out infinite; animation-delay: calc(var(--i) * .11s); }
+@keyframes ab-onda-letra { 0%, 26%, 100% { transform: none; } 9% { transform: translateY(-7px); } 17% { transform: translateY(1px); } }
+.ab-s { transform-box: fill-box; }
+.viva .ab-s { animation: ab-onda-sub 6s ease-in-out infinite; animation-delay: calc(.75s + var(--i) * .07s); }
+@keyframes ab-onda-sub { 0%, 24%, 100% { transform: none; fill: #b3a477; } 9% { transform: translateY(-4px); fill: #f1dca4; } }
+.viva .ab-col { animation: ab-col-luz 6s ease-in-out infinite; }
+@keyframes ab-col-luz { 0%, 100% { fill: #b3a477; } 50% { fill: #cdb985; } }
+.viva .ab-foto::before { animation: ab-deriva 26s ease-in-out infinite alternate; }
+@keyframes ab-deriva { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.07) translate(-1.5%, -1%); } }
 body.em-abertura .topo { transform: translateY(-105%) !important; }
 body.em-abertura .nav-app { transform: translateY(220%); }
 @media (max-width: 900px) {

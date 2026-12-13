@@ -117,6 +117,45 @@
   if (!reduzir) {
     setTimeout(brilhar, 4700);
     setInterval(brilhar, 8000);
+    // depois que a logo se forma, entra o movimento contínuo (ondas, luz no arco, letras)
+    setTimeout(() => palcoAb.classList.add('viva'), 4500);
+    poeira();
+  }
+
+  // poeira dourada subindo devagar ao fundo
+  function poeira() {
+    const cv = ab.querySelector('.ab-po');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    let w = 0, h = 0, dpr = 1, ps = [];
+    const novo = (y) => ({ x: Math.random() * w, y: y ?? h + Math.random() * 40, r: (0.6 + Math.random() * 1.6) * dpr, v: (6 + Math.random() * 16) * dpr, f: Math.random() * Math.PI * 2, a: 0.25 + Math.random() * 0.55 });
+    function medir() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = cv.width = Math.round(cv.clientWidth * dpr); h = cv.height = Math.round(cv.clientHeight * dpr);
+      const n = Math.round(Math.min(70, (cv.clientWidth * cv.clientHeight) / 22000));
+      ps = Array.from({ length: n }, () => novo(Math.random() * h));
+    }
+    medir();
+    window.addEventListener('resize', medir);
+    let antes = performance.now();
+    function quadro(t) {
+      const dt = Math.min(0.05, (t - antes) / 1000); antes = t;
+      if (!palcoAb.classList.contains('fim') && !document.hidden) {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of ps) {
+          p.y -= p.v * dt; p.f += dt * 0.9;
+          const x = p.x + Math.sin(p.f) * 14 * dpr;
+          if (p.y < -10) Object.assign(p, novo());
+          const brilho = p.a * (0.55 + 0.45 * Math.sin(p.f * 2.3));
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(232, 205, 140, ${brilho.toFixed(3)})`;
+          ctx.shadowColor = 'rgba(255, 220, 150, .8)'; ctx.shadowBlur = 6 * dpr;
+          ctx.arc(x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      requestAnimationFrame(quadro);
+    }
+    requestAnimationFrame(quadro);
   }
 
   // modo apresentação: depois que a logo se forma, desce sozinho para o showroom

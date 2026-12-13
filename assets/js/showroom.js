@@ -577,7 +577,7 @@
     /* ---- simulação de obra sobre o mapa real ----
        Posição do lote: a planta é ilustrativa, então o lote é posicionado em torno da
        coordenada do empreendimento, na escala da área dos lotes (a confirmar com a planta oficial). */
-    const OBRA = { base: { heading: 0, tilt: 0, roll: 0 }, frenteNorte: 180, vetor: true };
+    const OBRA = { base: { heading: 0, tilt: 270, roll: 0 }, frenteNorte: 180, vetor: true, range: 85, tilt: 62 };
     window.ImperaObra = OBRA;
     const urlModelo = (n) => new URL(`${cfg.raiz}assets/modelos/${n}.glb`, location.href).href;
     const statusObra = $('[data-obra]'), etapaObra = $('[data-obra-etapa]'), fillObra = $('[data-obra-fill]');
@@ -610,10 +610,28 @@
       if (OBRA.vetor) { try { el.scale = { x: k, y, z: k }; return; } catch (e) { OBRA.vetor = false; } }
       el.scale = Math.max(0.001, k * Math.min(1, sy * 1.0));
     }
-    function construir(l, tipoCasa) {
+    // altitude do chão no lote (para a câmera mirar a casa e não o subsolo)
+    const cacheAlt = {};
+    async function altitudeChao(p) {
+      const k = `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+      if (k in cacheAlt) return cacheAlt[k];
+      const reserva = (atual.altitude || 215) + 30;
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1800);
+        const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${p.lat}&longitude=${p.lng}`, { signal: ctl.signal });
+        clearTimeout(t);
+        const v = (await r.json()).elevation?.[0];
+        return (cacheAlt[k] = Number.isFinite(v) ? v : reserva);
+      } catch (e) { return reserva; }
+    }
+    async function construir(l, tipoCasa) {
       limparObra();
       if (!mapa || tipo !== '3d' || !M3E || !planta) return;
       const id = obraId, g = geoDoLote(l);
+      ultimo = 'obra';
+      const chao = await altitudeChao(g.centro);
+      if (id !== obraId) return;
+      const cam = { center: { ...g.centro, altitude: chao }, range: OBRA.range, tilt: OBRA.tilt, heading: 30 };
       const ori = { heading: OBRA.base.heading + g.heading, tilt: OBRA.base.tilt, roll: OBRA.base.roll };
       if (marcador) { marcador.remove(); marcador = null; }
       try {
@@ -638,11 +656,10 @@
         const el = new M3E({ src: urlModelo(e.n), position: { ...g.centro, altitude: 0 }, altitudeMode: 'RELATIVE_TO_GROUND', orientation: ori, scale: 0.001 });
         e.el = el; mapa.append(el); obraEls.push(el);
       });
-      mapa.flyCameraTo({ endCamera: { center: { ...g.centro, altitude: atual.altitude || 215 }, range: 95, tilt: 64, heading: 30 }, durationMillis: reduzir ? 0 : 2600 });
-      ultimo = 'obra';
+      mapa.flyCameraTo({ endCamera: cam, durationMillis: reduzir ? 0 : 2600 });
       setTimeout(() => mapa.addEventListener('gmp-animationend', () => {
         if (id !== obraId || reduzir) return;
-        mapa.flyCameraAround({ camera: { center: { ...g.centro, altitude: atual.altitude || 215 }, range: 95, tilt: 64, heading: 30 }, durationMillis: 70000, repeatCount: 1 });
+        mapa.flyCameraAround({ camera: cam, durationMillis: 70000, repeatCount: 1 });
       }, { once: true }), 400);
       if (statusObra) { statusObra.hidden = false; statusObra.classList.remove('fim'); }
       const t0 = performance.now() + (reduzir ? -FIM : 2200);

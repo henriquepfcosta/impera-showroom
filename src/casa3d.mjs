@@ -85,12 +85,12 @@ const LX = 4.5, ZF = 11, ZT = -19;
 
 function tapume() {
   const { grupos, add } = malha();
-  const h = 2.2, e = 0.06;
-  add('tapume', -LX, 0, ZT, LX, h, ZT + e);
-  add('tapume', -LX, 0, ZF - e, -1.6, h, ZF);
-  add('tapume', 1.6, 0, ZF - e, LX, h, ZF);
-  add('tapume', -LX, 0, ZT, -LX + e, h, ZF);
-  add('tapume', LX - e, 0, ZT, LX, h, ZF);
+  const h = 2.2, e = 0.06, b = -3;
+  add('tapume', -LX, b, ZT, LX, h, ZT + e);
+  add('tapume', -LX, b, ZF - e, -1.6, h, ZF);
+  add('tapume', 1.6, b, ZF - e, LX, h, ZF);
+  add('tapume', -LX, b, ZT, -LX + e, h, ZF);
+  add('tapume', LX - e, b, ZT, LX, h, ZF);
   // faixa dourada da marca
   add('faixa', -LX - 0.01, 1.82, ZF - 0.02, -1.6, 1.94, ZF + 0.01);
   add('faixa', 1.6, 1.82, ZF - 0.02, LX + 0.01, 1.94, ZF + 0.01);
@@ -103,13 +103,14 @@ function tapume() {
 
 function terreno() {
   const { grupos, add } = malha();
-  add('terra', -LX + 0.1, 0, ZT + 0.1, LX - 0.1, 0.06, ZF - 0.1);
+  // platô: o aterro desce abaixo do nível para assentar a casa em terrenos inclinados
+  add('terra', -LX + 0.1, -4, ZT + 0.1, LX - 0.1, 0.06, ZF - 0.1);
   return grupos;
 }
 
 function fundacao() {
   const { grupos, add } = malha();
-  add('concreto', -3.8, 0, -6.2, 3.8, 0.35, 6.2);
+  add('concreto', -3.8, -1.2, -6.2, 3.8, 0.35, 6.2);
   return grupos;
 }
 

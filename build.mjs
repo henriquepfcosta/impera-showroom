@@ -94,7 +94,7 @@ function showroom(p, raiz, h1) {
   </div>
 
   <div class="sr-topo">
-    <a class="marca sr-marca" href="${raiz}" aria-label="Impera Incorporações, página inicial"><span class="marca-nome">IMPERA</span><span class="marca-sub">Incorporações</span></a>
+    <a class="marca sr-marca glass" href="${raiz}" aria-label="Impera Incorporações, página inicial"><span class="marca-nome">IMPERA</span><span class="marca-sub">Incorporações</span></a>
     <nav class="abas glass" aria-label="Empreendimentos">
       <span class="abas-ind" aria-hidden="true"></span>
       ${empreendimentos
@@ -119,6 +119,7 @@ function showroom(p, raiz, h1) {
   <div class="sr-ui">
     <section class="janela glass" aria-labelledby="sr-h1">
       <h1 id="sr-h1" class="vh">${esc(h1)}</h1>
+      <button type="button" class="folha-alca" aria-label="Expandir o painel" aria-expanded="false"><span></span></button>
 
       <div class="card c-aerea" data-card="aerea" role="button" tabindex="0" aria-label="Ampliar a vista aérea">
         <canvas class="aerea-canvas"></canvas>
@@ -127,8 +128,19 @@ function showroom(p, raiz, h1) {
         <span class="aerea-relogio">Sobrevoo · <time data-relogio>00:00:00</time></span>
         <div class="aerea-nome"><strong data-t="curto" class="rola">${esc(p.curto)}</strong><span data-t="tipo" class="rola">${esc(p.tipo)}</span></div>
         <span class="selo-ilustr">Representação ilustrativa</span>
+        <div class="aerea-lote glass" aria-hidden="true"><strong data-al-tit></strong><span data-al-sub></span></div>
       </div>
 
+      <div class="card c-lote" data-card="lote">
+        <span class="lote-ico">${I.lote}</span>
+        <div class="lote-txt"><strong class="rola" data-lote-tit>Escolha um lote</strong><span class="rola" data-lote-sub>na planta ao lado</span></div>
+        <a class="btn-redondo btn-wa-ouro" data-lote-wa href="${wa(MSG_GERAL)}" target="_blank" rel="noopener" aria-label="Falar sobre este lote no WhatsApp">${I.wa}</a>
+      </div>
+
+      <div class="folha-abas" role="tablist" aria-label="Seções do painel">
+        ${[['planta', 'Planta'], ['sim', 'Simulação'], ['local', 'Localização'], ['galeria', 'Galeria']].map(([k, n], i) => `<button type="button" role="tab" class="folha-aba${i === 0 ? ' ativa' : ''}" data-painel="${k}" aria-selected="${i === 0}">${n}</button>`).join('')}
+      </div>
+      <div class="folha-corpo">
       <div class="card c-planta" data-card="planta">
         <div class="card-cab">
           <div>
@@ -152,12 +164,6 @@ function showroom(p, raiz, h1) {
         <p class="planta-arraste">Arraste para o lado para ver a planta inteira.</p>
       </div>
 
-      <div class="card c-lote" data-card="lote">
-        <span class="lote-ico">${I.lote}</span>
-        <div class="lote-txt"><strong class="rola" data-lote-tit>Escolha um lote</strong><span class="rola" data-lote-sub>na planta ao lado</span></div>
-        <a class="btn-redondo btn-wa-ouro" data-lote-wa href="${wa(MSG_GERAL)}" target="_blank" rel="noopener" aria-label="Falar sobre este lote no WhatsApp">${I.wa}</a>
-      </div>
-
       <div class="card c-local" data-card="local">
         <svg class="local-mapa" viewBox="0 0 240 110" aria-hidden="true">
           <g class="ruas"><path d="M-10 78 C 40 70, 80 40, 130 46 S 210 70, 250 30"/><path d="M60 -10 C 70 30, 90 70, 84 120"/><path d="M150 -10 C 140 30, 170 60, 160 120"/><path d="M-10 30 C 50 26, 120 20, 250 12" class="fina"/><path d="M0 100 C 60 96, 160 104, 250 92" class="fina"/></g>
@@ -169,7 +175,7 @@ function showroom(p, raiz, h1) {
       </div>
 
       <div class="card c-sim" data-card="sim">
-        <div class="sim-topo"><span class="sim-ico">${I.calc}</span><span class="sim-rot">Simulação</span></div>
+        <div class="sim-topo"><span class="sim-ico">${I.calc}</span><span class="sim-rot" data-revisar>Simulação ilustrativa</span></div>
         <div class="sim-entrada" role="group" aria-label="Entrada">
           <span>Entrada</span>
           ${[10, 20, 30].map((v) => `<button type="button" class="chip-ent${v === 20 ? ' ativo' : ''}" data-entrada="${v}">${v}%</button>`).join('')}
@@ -200,6 +206,8 @@ function showroom(p, raiz, h1) {
           </div>
         </div>
       </div>
+      </div>
+      <a class="cta-lote btn btn-ouro" data-cta-lote href="${wa(MSG_GERAL)}" target="_blank" rel="noopener">${I.wa}Quero este lote</a>
     </section>
   </div>
 

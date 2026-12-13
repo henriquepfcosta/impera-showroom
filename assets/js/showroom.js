@@ -117,6 +117,7 @@
   new IntersectionObserver(([e]) => {
     visivel = e.isIntersecting;
     palco.classList.toggle('fora', !visivel);
+    document.body.classList.toggle('palco-visivel', e.intersectionRatio > 0.12);
     topo?.classList.toggle('visivel', e.intersectionRatio < 0.12);
   }, { threshold: [0, 0.12, 0.5] }).observe(palco);
   const t0 = performance.now();
@@ -207,9 +208,11 @@
 
   /* ---------- lote selecionado ---------- */
   const loteTit = $('[data-lote-tit]'), loteSub = $('[data-lote-sub]'), loteWa = $('[data-lote-wa]');
+  const ctaLote = $('[data-cta-lote]'), alTit = $('[data-al-tit]'), alSub = $('[data-al-sub]');
   function pilulaPadrao() {
+    palco.classList.remove('com-lote'); $('.c-aerea').classList.remove('com-lote');
     if (planta) {
-      rolar(loteTit, 'Escolha um lote'); rolar(loteSub, celular.matches ? 'na planta acima' : 'na planta ao lado', 60);
+      rolar(loteTit, 'Escolha um lote'); rolar(loteSub, celular.matches ? 'na planta abaixo' : 'na planta ao lado', 60);
       loteWa.href = wa(`Olá! Quero saber dos lotes disponíveis ${atual.em} ${atual.nome}.`);
     } else {
       rolar(loteTit, atual.curto); rolar(loteSub, atual.status, 60);
@@ -220,17 +223,25 @@
     if (rectSel) rectSel.classList.remove('sel');
     loteSel = l; rectSel = l._rect; rectSel?.classList.add('sel');
     motor?.focar(l);
+    janela.classList.remove('aberta'); alca.setAttribute('aria-expanded', 'false');
     rolar(loteTit, `Quadra ${l.quadra}, lote ${l.num}`);
+    alTit.textContent = `Quadra ${l.quadra}, lote ${l.num}`;
+    alSub.textContent = l.status === 'vend' ? 'Vendido' : `${l.area} m², ${brl(l.preco)}${l.status === 'res' ? ', reservado' : ''}`;
+    $('.c-aerea').classList.add('com-lote');
     if (l.status === 'vend') {
       rolar(loteSub, 'Vendido. Veja os disponíveis em verde', 60);
       loteWa.href = wa(`Olá! Vi que o lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome} foi vendido. Tem algum parecido disponível?`);
       avisar(`Quadra ${l.quadra}, lote ${l.num} já foi vendido`);
+      palco.classList.remove('com-lote');
       return;
     }
     rolar(loteSub, `${l.area} m², ${brl(l.preco)}${l.status === 'res' ? ', reservado' : ''}`, 60);
     loteWa.href = wa(l.status === 'res'
       ? `Olá! O lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome} está reservado. Pode me avisar se ele voltar a ficar disponível?`
       : `Olá! Tenho interesse no lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome} (${l.area} m², ${brl(l.preco)}). Ele ainda está disponível?`);
+    ctaLote.href = loteWa.href;
+    ctaLote.lastChild.textContent = l.status === 'res' ? 'Avisar se o lote liberar' : 'Quero este lote';
+    palco.classList.add('com-lote');
     sim.valor = l.preco; sim.ref = `lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome}`;
     calcular();
     avisar(`Quadra ${l.quadra}, lote ${l.num} selecionado`);
@@ -268,6 +279,7 @@
     trilhoP.style.setProperty('--v', `${((n - 12) / 108) * 100}%`);
     trilhoP.setAttribute('aria-valuenow', n); trilhoP.setAttribute('aria-valuetext', `${n} meses`);
     prazoTxt.textContent = n;
+    trilhoP.classList.toggle('alto', n >= 72);
     if (mudou) calcular();
     if (avisarFim) avisar(`Prazo de ${n} meses`);
   }
@@ -354,6 +366,34 @@
     if (!card) return;
     card.animate([{ boxShadow: '0 0 0 0 rgba(226,197,139,0)' }, { boxShadow: '0 0 0 3px rgba(226,197,139,.85)' }, { boxShadow: '0 0 0 0 rgba(226,197,139,0)' }], { duration: 1100, easing: EASE_OUT });
     card.focus?.({ preventScroll: true });
+  }));
+
+  /* ---------- painel deslizante (celular) ---------- */
+  const alca = $('.folha-alca');
+  janela.dataset.painel = 'planta';
+  const abrirFolha = (abrir) => { janela.classList.toggle('aberta', abrir); alca.setAttribute('aria-expanded', String(abrir)); alca.setAttribute('aria-label', abrir ? 'Recolher o painel' : 'Expandir o painel'); };
+  let arr = null;
+  alca.addEventListener('pointerdown', (e) => { arr = { y: e.clientY, h: janela.getBoundingClientRect().height, moveu: false }; alca.setPointerCapture(e.pointerId); janela.classList.add('arrastando'); });
+  alca.addEventListener('pointermove', (e) => {
+    if (!arr) return;
+    const dy = e.clientY - arr.y;
+    if (Math.abs(dy) > 4) arr.moveu = true;
+    janela.style.height = `${Math.max(240, Math.min(innerHeight * 0.92, arr.h - dy))}px`;
+  });
+  const soltar = () => {
+    if (!arr) return;
+    const h = janela.getBoundingClientRect().height;
+    janela.classList.remove('arrastando'); janela.style.height = '';
+    if (arr.moveu) abrirFolha(h > arr.h + 40 || (h > innerHeight * 0.6 && h >= arr.h - 40));
+    else abrirFolha(!janela.classList.contains('aberta'));
+    arr = null;
+  };
+  alca.addEventListener('pointerup', soltar);
+  alca.addEventListener('pointercancel', soltar);
+  $$('.folha-aba').forEach((b) => b.addEventListener('click', () => {
+    $$('.folha-aba').forEach((x) => { const on = x === b; x.classList.toggle('ativa', on); x.setAttribute('aria-selected', String(on)); });
+    janela.dataset.painel = b.dataset.painel;
+    $('.folha-corpo').scrollTop = 0;
   }));
 
   /* ---------- abas ---------- */

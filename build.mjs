@@ -298,7 +298,6 @@ function abertura() {
     <canvas class="ab-po" aria-hidden="true"></canvas>
     <div class="ab-centro">
       <div class="ab-marca">
-      <div class="ab-ondas" aria-hidden="true"><i></i><i></i><i></i></div>
       <svg class="ab-logo" viewBox="330 -276 630 548" role="img" aria-label="Impera Incorporações">
         <defs>
           <linearGradient id="ab-brilho" gradientUnits="userSpaceOnUse" x1="330" y1="0" x2="960" y2="0" gradientTransform="translate(-760 0)">

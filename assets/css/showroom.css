@@ -445,13 +445,6 @@ html.travado { overflow: hidden; }
 .ab-marca { position: relative; display: grid; justify-items: center; }
 .viva .ab-marca { animation: ab-flutua 7s ease-in-out infinite; }
 @keyframes ab-flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-/* ondas em forma de arco que saem da logo */
-.ab-ondas { position: absolute; left: 33.1%; top: 1.6%; width: 33.5%; height: 42.6%; pointer-events: none; }
-.ab-ondas i { position: absolute; inset: 0; border: 1px solid rgba(214, 190, 128, .55); border-radius: 50% 50% 0 0 / 50% 50% 0 0; opacity: 0; transform-origin: 50% 62%; }
-.viva .ab-ondas i { animation: ab-onda-arco 6.6s cubic-bezier(.2, .6, .3, 1) infinite; }
-.viva .ab-ondas i:nth-child(2) { animation-delay: 2.2s; }
-.viva .ab-ondas i:nth-child(3) { animation-delay: 4.4s; }
-@keyframes ab-onda-arco { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(3.1); opacity: 0; } }
 /* ponto de luz que percorre o arco */
 .ab-arco-luz { fill: none; stroke: #fff1cf; stroke-width: 3.6; stroke-linecap: round; stroke-dasharray: .06 .94; stroke-dashoffset: 1; opacity: 0; filter: drop-shadow(0 0 4px rgba(255, 226, 160, .9)); }
 .viva .ab-arco-luz { opacity: 1; animation: ab-cometa 5.5s linear infinite; }

@@ -206,8 +206,8 @@
     legenda.innerHTML = Object.entries(STATUS).map(([k, [rot, cls]]) => `<li><span class="amostra ${cls}"></span>${rot} <b>${P.contagem[k]}</b></li>`).join('');
     if (reduzir) svgRaiz.classList.remove('carregando');
     else setTimeout(() => requestAnimationFrame(() => svgRaiz.classList.remove('carregando')), 60);
-    svgRaiz.addEventListener('click', (e) => e.target._lote && selecionarLote(e.target._lote, { focar: !celular.matches }));
-    svgRaiz.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target._lote) { e.preventDefault(); selecionarLote(e.target._lote, { focar: !celular.matches }); } });
+    svgRaiz.addEventListener('click', (e) => e.target._lote && selecionarLote(e.target._lote));
+    svgRaiz.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target._lote) { e.preventDefault(); selecionarLote(e.target._lote); } });
   }
 
   /* ---------- lote selecionado ---------- */
@@ -236,6 +236,7 @@
   let msgLote = '';
   function pilulaPadrao() {
     palco.classList.remove('com-lote'); cAerea.classList.remove('com-casa');
+    mapaReal?.limpar();
     modalLote.classList.remove('com-lote');
     mlTit.textContent = 'Toque em um lote verde'; mlSub.textContent = 'Os lotes disponíveis estão em verde.';
     msgLote = '';
@@ -251,12 +252,12 @@
     }
     navWa.href = loteWa.href;
   }
+  const tipoCasa = () => $('.casa-tipo button.ativo')?.dataset.casa || 'terrea';
   function selecionarLote(l, opc = {}) {
     if (rectSel) rectSel.classList.remove('sel');
     loteSel = l; rectSel = l._rect; rectSel?.classList.add('sel');
     const irAoMapa = opc.focar !== false;
     if (irAoMapa) motor?.focar(l);
-    if (irAoMapa && mapaReal && cAerea.dataset.vista === 'real') mapaReal.perto();
     const titulo = `Quadra ${l.quadra}, lote ${l.num}`;
     rolar(loteTit, titulo);
     mlTit.textContent = titulo;
@@ -282,11 +283,19 @@
     navWa.href = loteWa.href;
     palco.classList.add('com-lote');
     cAerea.classList.add('com-casa');
-    abrirLote(true);
+    abrirLote(false);
+    if (irAoMapa) {
+      // o cartão se recolhe e a atenção vai para o mapa
+      if (document.body.classList.contains('planta-aberta')) fecharPlanta();
+      if (janela.classList.contains('exp-planta')) expandir(null);
+      if (celular.matches) window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' });
+      if (mapaReal && cAerea.dataset.vista === 'real') mapaReal.lote(l, tipoCasa());
+      cAerea.animate([{ boxShadow: '0 0 0 0 rgba(226,197,139,0)' }, { boxShadow: '0 0 0 3px rgba(226,197,139,.9)' }, { boxShadow: '0 0 0 0 rgba(226,197,139,0)' }], { duration: 1400, easing: 'ease-out' });
+    }
     sim.valor = l.preco; sim.ref = `lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome}`;
     calcular();
     if (!celular.matches && janela.classList.contains('oculta-sim')) ligarCartao('sim', true);
-    if (irAoMapa) avisar(mapaReal && cAerea.dataset.vista === 'real' ? `${titulo}: posição exata no mapa depende da planta oficial` : `${titulo}: simulando a construção`);
+    if (irAoMapa) avisar(mapaReal && cAerea.dataset.vista === 'real' ? `${titulo}: simulando a obra no terreno` : `${titulo}: simulando a construção`);
   }
   loteWa.addEventListener('click', () => {
     const o = document.createElement('span'); o.className = 'onda';
@@ -298,6 +307,7 @@
     e.stopPropagation();
     $$('.casa-tipo button').forEach((x) => { const on = x === b; x.classList.toggle('ativo', on); x.setAttribute('aria-pressed', String(on)); });
     motor?.casa(b.dataset.casa);
+    if (mapaReal && cAerea.dataset.vista === 'real' && loteSel && loteSel.status !== 'vend') mapaReal.lote(loteSel, b.dataset.casa);
     avisar(b.dataset.casa === 'sobrado' ? 'Construindo um sobrado' : 'Construindo uma casa térrea');
   }));
 
@@ -477,7 +487,7 @@
   $('[data-ml="mapa"]').addEventListener('click', () => {
     fecharPlanta();
     window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' });
-    if (loteSel) { motor?.focar(loteSel); if (mapaReal && cAerea.dataset.vista === 'real') mapaReal.perto(); avisar(`Quadra ${loteSel.quadra}, lote ${loteSel.num}: ${mapaReal && cAerea.dataset.vista === 'real' ? 'posição a confirmar com a planta oficial' : 'simulando a construção'}`); }
+    if (loteSel) { motor?.focar(loteSel); if (mapaReal && cAerea.dataset.vista === 'real') mapaReal.lote(loteSel, tipoCasa()); }
   });
   $('[data-ml="sim"]').addEventListener('click', () => {
     fecharPlanta();
@@ -496,6 +506,7 @@
       chipV.textContent = v === 'real' ? 'Mapa real' : 'Maquete 3D';
       seloV.textContent = v === 'real' ? 'Imagens do Google · localização a confirmar' : 'Representação ilustrativa';
       if (v === 'maquete' && loteSel) motor?.focar(loteSel);
+      if (v === 'real' && loteSel && loteSel.status !== 'vend' && mapaReal) mapaReal.lote(loteSel, tipoCasa());
     };
     $$('.modo-vista button').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); definirVista(b.dataset.modo); }));
     // carregador oficial do Google Maps (importação dinâmica de bibliotecas)
@@ -538,8 +549,8 @@
     }
     async function iniciar() {
       try {
-        const { Map3DElement, Marker3DElement } = await google.maps.importLibrary('maps3d');
-        M3D = Marker3DElement;
+        const { Map3DElement, Marker3DElement, Model3DElement, Polygon3DElement } = await google.maps.importLibrary('maps3d');
+        M3D = Marker3DElement; M3E = Model3DElement; P3E = Polygon3DElement;
         const cidade = { lat: cfg.mapa.cidade[0], lng: cfg.mapa.cidade[1], altitude: 0 };
         mapa = new Map3DElement({ center: { ...cidade, altitude: 215 }, range: 9000, tilt: 45, heading: 0, mode: 'SATELLITE', defaultUIHidden: true });
         caixa.append(mapa);
@@ -563,8 +574,112 @@
       if (tipo === '3d') mapa.mode = on ? 'HYBRID' : 'SATELLITE';
       else mapa.setMapTypeId(on ? 'hybrid' : 'satellite');
     });
+    /* ---- simulação de obra sobre o mapa real ----
+       Posição do lote: a planta é ilustrativa, então o lote é posicionado em torno da
+       coordenada do empreendimento, na escala da área dos lotes (a confirmar com a planta oficial). */
+    const OBRA = { base: { heading: 0, tilt: 0, roll: 0 }, frenteNorte: 180, vetor: true };
+    window.ImperaObra = OBRA;
+    const urlModelo = (n) => new URL(`${cfg.raiz}assets/modelos/${n}.glb`, location.href).href;
+    const statusObra = $('[data-obra]'), etapaObra = $('[data-obra-etapa]'), fillObra = $('[data-obra-fill]');
+    let obraEls = [], obraContorno = null, obraRaf = 0, obraId = 0, M3E = null, P3E = null, contorno2d = null;
+    function geoDoLote(l) {
+      const P = planta, base = alvo(atual), rumo = ((atual.rumo || 0) * Math.PI) / 180;
+      const s = Math.sqrt(atual.planta.areaBase / (l.w * l.h));
+      const paraGeo = (px, py) => {
+        let x = (px - P.W / 2) * s, y = (py - P.H / 2) * s; // x leste, y sul (metros)
+        [x, y] = [x * Math.cos(rumo) - y * Math.sin(rumo), x * Math.sin(rumo) + y * Math.cos(rumo)];
+        return { lat: base.lat - y / 111320, lng: base.lng + x / (111320 * Math.cos((base.lat * Math.PI) / 180)) };
+      };
+      const centro = paraGeo(l.x + l.w / 2, l.y + l.h / 2);
+      const cantos = [[l.x, l.y], [l.x + l.w, l.y], [l.x + l.w, l.y + l.h], [l.x, l.y + l.h]].map(([a, b]) => paraGeo(a, b));
+      const k = Math.min((l.w * s) / 9, (l.h * s) / 30);
+      const heading = (l.frente === 'cima' ? OBRA.frenteNorte : OBRA.frenteNorte + 180) + (atual.rumo || 0);
+      return { centro, cantos, k, heading };
+    }
+    function limparObra() {
+      obraId++;
+      cancelAnimationFrame(obraRaf);
+      obraEls.forEach((e) => e.remove()); obraEls = [];
+      obraContorno?.remove(); obraContorno = null;
+      contorno2d?.setMap(null); contorno2d = null;
+      if (statusObra) statusObra.hidden = true;
+    }
+    const suave = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+    function escalar(el, k, sy) {
+      const y = Math.max(0.001, k * sy);
+      if (OBRA.vetor) { try { el.scale = { x: k, y, z: k }; return; } catch (e) { OBRA.vetor = false; } }
+      el.scale = Math.max(0.001, k * Math.min(1, sy * 1.0));
+    }
+    function construir(l, tipoCasa) {
+      limparObra();
+      if (!mapa || tipo !== '3d' || !M3E || !planta) return;
+      const id = obraId, g = geoDoLote(l);
+      const ori = { heading: OBRA.base.heading + g.heading, tilt: OBRA.base.tilt, roll: OBRA.base.roll };
+      if (marcador) { marcador.remove(); marcador = null; }
+      try {
+        obraContorno = new P3E({ outerCoordinates: [...g.cantos, g.cantos[0]], altitudeMode: 'CLAMP_TO_GROUND', fillColor: 'rgba(226,197,139,0.18)', strokeColor: '#e2c58b', strokeWidth: 4, drawsOccludedSegments: true });
+        mapa.append(obraContorno);
+      } catch (e) { obraContorno = null; }
+      try {
+        marcador = new M3D({ position: { ...g.centro, altitude: 28 }, altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, label: `Lote ${l.num} · Quadra ${l.quadra}` });
+        mapa.append(marcador);
+      } catch (e) { marcador = null; }
+      const etapas = [
+        { n: 'tapume', rot: 'Isolando o terreno', ini: 0, dur: 900, modo: 'subir', sai: 10200 },
+        { n: 'terreno', rot: 'Terraplanagem', ini: 700, dur: 900, modo: 'subir' },
+        { n: 'fundacao', rot: 'Fundação', ini: 1500, dur: 1100, modo: 'subir' },
+        { n: `${tipoCasa}-paredes`, rot: 'Levantando as paredes', ini: 2600, dur: 3000, modo: 'subir' },
+        { n: `${tipoCasa}-cobertura`, rot: 'Laje e cobertura', ini: 5600, dur: 1500, modo: 'pousar' },
+        { n: `${tipoCasa}-esquadrias`, rot: 'Esquadrias e acabamento', ini: 7100, dur: 1200, modo: 'subir' },
+        { n: 'acabamento', rot: 'Paisagismo', ini: 8300, dur: 1300, modo: 'subir' },
+      ];
+      const FIM = 11000;
+      etapas.forEach((e) => {
+        const el = new M3E({ src: urlModelo(e.n), position: { ...g.centro, altitude: 0 }, altitudeMode: 'RELATIVE_TO_GROUND', orientation: ori, scale: 0.001 });
+        e.el = el; mapa.append(el); obraEls.push(el);
+      });
+      mapa.flyCameraTo({ endCamera: { center: { ...g.centro, altitude: atual.altitude || 215 }, range: 95, tilt: 64, heading: 30 }, durationMillis: reduzir ? 0 : 2600 });
+      ultimo = 'obra';
+      setTimeout(() => mapa.addEventListener('gmp-animationend', () => {
+        if (id !== obraId || reduzir) return;
+        mapa.flyCameraAround({ camera: { center: { ...g.centro, altitude: atual.altitude || 215 }, range: 95, tilt: 64, heading: 30 }, durationMillis: 70000, repeatCount: 1 });
+      }, { once: true }), 400);
+      if (statusObra) { statusObra.hidden = false; statusObra.classList.remove('fim'); }
+      const t0 = performance.now() + (reduzir ? -FIM : 2200);
+      const passo = (agora) => {
+        if (id !== obraId) return;
+        const t = agora - t0;
+        let rot = etapas[0].rot;
+        for (const e of etapas) {
+          const f = suave((t - e.ini) / e.dur);
+          if (t >= e.ini) rot = e.rot;
+          if (e.modo === 'pousar') {
+            escalar(e.el, g.k, f > 0 ? 1 : 0);
+            e.el.position = { ...g.centro, altitude: (1 - f) * 9 };
+          } else escalar(e.el, g.k, f);
+          if (e.sai && t > e.sai) { const s2 = 1 - suave((t - e.sai) / 700); escalar(e.el, g.k, s2); }
+        }
+        const pct = Math.max(0, Math.min(1, t / 9600));
+        if (etapaObra) etapaObra.textContent = t < 0 ? 'Preparando o terreno' : pct >= 1 ? 'Casa pronta · representação ilustrativa' : `${rot} · ${Math.round(pct * 100)}%`;
+        if (fillObra) fillObra.style.width = `${pct * 100}%`;
+        if (t < FIM) obraRaf = requestAnimationFrame(passo);
+        else {
+          const tap = etapas[0].el; tap.remove(); obraEls = obraEls.filter((x) => x !== tap);
+          setTimeout(() => { if (id === obraId) statusObra?.classList.add('fim'); }, 2500);
+        }
+      };
+      obraRaf = requestAnimationFrame(passo);
+    }
+    function irLote(l, tipoCasa) {
+      if (!mapa) return;
+      if (tipo === '3d') { construir(l, tipoCasa); return; }
+      limparObra();
+      const g = geoDoLote(l);
+      mapa.panTo(g.centro); mapa.setZoom(19);
+      contorno2d = new google.maps.Polygon({ paths: g.cantos, strokeColor: '#e2c58b', strokeWeight: 3, fillColor: '#e2c58b', fillOpacity: 0.2, map: mapa });
+    }
     iniciar();
-    mapaReal = { definirVista,  ir: (emp) => ir(emp), perto: () => ir(atual, true) };
+    mapaReal = { definirVista, ir: (emp) => { limparObra(); ir(emp); }, perto: () => ir(atual, true), lote: irLote, limpar: limparObra };
   }
 
   /* ---------- abas ---------- */
@@ -613,7 +728,7 @@
   /* ---------- modo apresentação (?apresentacao): escolhe um lote sozinho ---------- */
   if (/[?&]apresentacao\b/.test(location.search)) {
     const escolher = () => { const l = planta?.lotes.filter((x) => x.status === 'disp')[5]; if (l) selecionarLote(l); };
-    if (mapaReal) { setTimeout(escolher, 8000); setTimeout(() => { mapaReal.definirVista('maquete'); avisar('Maquete 3D: a casa sendo construída no lote'); }, 13000); }
+    if (mapaReal) setTimeout(escolher, 7000);
     else setTimeout(escolher, 3600);
   }
 

@@ -1,6 +1,7 @@
 // Gera as páginas estáticas do site a partir de src/dados.mjs.
 // Uso: node build.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';
+import { gerarModelosCasa } from './src/casa3d.mjs';
 import { empresa, empreendimentos, areasDeInteresse, GOOGLE_MAPS_CHAVE, MURIAE } from './src/dados.mjs';
 
 // Enquanto for demonstração, o site pede ao Google para não indexar. Para a versão oficial: OFICIAL=1 node build.mjs
@@ -145,6 +146,7 @@ function showroom(p, raiz, h1, real = false) {
               <span class="casa-tipo glass" role="group" aria-label="Casa simulada no lote"><button type="button" class="ativo" data-casa="terrea" aria-pressed="true">Térrea</button><button type="button" data-casa="sobrado" aria-pressed="false">Sobrado</button></span>
             </span>
           </div>
+          ${real ? `<div class="obra-status glass" data-obra hidden><span data-obra-etapa>Preparando o terreno</span><i class="obra-barra"><i data-obra-fill></i></i></div>` : ''}
           <div class="aerea-nome">
             <strong data-t="curto" class="rola">${esc(p.curto)}</strong>
             <span class="aerea-status rola" data-t="status">${esc(p.tipo)}</span>
@@ -460,6 +462,8 @@ ${contato(p.nome)}`;
 }
 
 // ---------- Saída ----------
+mkdirSync('assets/modelos', { recursive: true });
+for (const [nome, buf] of Object.entries(gerarModelosCasa())) writeFileSync(`assets/modelos/${nome}.glb`, buf);
 writeFileSync('index.html', home());
 mkdirSync('mapa', { recursive: true });
 writeFileSync('mapa/index.html', home(true));

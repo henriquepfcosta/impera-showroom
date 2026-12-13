@@ -444,6 +444,7 @@ body.em-abertura .nav-app { transform: translateY(220%); }
   .ab-foto { right: auto; left: 0; width: 100%; }
   .ab-foto::before { background-position: 50% 12%; -webkit-mask-image: radial-gradient(90% 60% at 50% 30%, #000 20%, transparent 78%); mask-image: radial-gradient(90% 60% at 50% 30%, #000 20%, transparent 78%); }
   .ab-logo { width: min(84vw, 460px); }
+  .rodar .ab-foto::before { opacity: .13; }
   .ab-assina { left: 0; right: 0; bottom: calc(128px + env(safe-area-inset-bottom)); text-align: center; justify-items: center; }
   .ab-rolar { bottom: calc(20px + env(safe-area-inset-bottom)); }
 }

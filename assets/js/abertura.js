@@ -73,7 +73,7 @@
   // começa a animação no próximo quadro (para a transição partir do estado inicial)
   requestAnimationFrame(() => requestAnimationFrame(() => palcoAb.classList.add('rodar')));
   if (!reduzir) {
-    setTimeout(brilhar, 3300);
+    setTimeout(brilhar, 4700);
     setInterval(brilhar, 8000);
   }
 

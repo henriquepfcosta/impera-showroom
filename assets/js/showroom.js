@@ -135,7 +135,7 @@
 
   // relógio do sobrevoo
   const relogio = $('[data-relogio]');
-  const tick = () => { relogio.textContent = new Date().toLocaleTimeString('pt-BR', { hour12: false }); };
+  const tick = () => { if (relogio) relogio.textContent = new Date().toLocaleTimeString('pt-BR', { hour12: false }); };
   tick(); setInterval(tick, 1000);
 
   /* ---------- planta 2D ---------- */
@@ -157,7 +157,9 @@
     }
     boxSvg.hidden = false; apresenta.hidden = true;
     const P = planta;
-    const svg = svgEl('svg', { viewBox: `0 0 ${P.W} ${P.H}`, class: 'planta-mapa carregando', role: 'group', 'aria-label': `Planta ${atual.de} ${atual.nome}`, preserveAspectRatio: 'xMidYMid meet' });
+    const svgRaiz = svgEl("svg", { viewBox: `-6 0 ${P.H + 84} ${P.W}`, class: 'planta-mapa carregando', role: 'group', 'aria-label': `Planta ${atual.de} ${atual.nome}`, preserveAspectRatio: 'xMidYMid meet' });
+    // a planta é desenhada deitada e girada 90°, para caber em pé na coluna e na tela do celular
+    const svg = svgEl('g', { transform: `translate(${P.H} 0) rotate(90)` }, svgRaiz);
     const rnd = window.Impera.prng(P.seed + 1);
     const fundoC = svgEl('g', { class: 'curvas', 'aria-hidden': 'true' }, svg);
     for (let k = 0; k < 9; k++) {
@@ -199,25 +201,47 @@
       svgEl('rect', { x: P.portaria.x - 30, y: P.portaria.y - 13, width: 84, height: 26, rx: 4, class: 'portaria' }, svg);
       svgEl('text', { x: P.portaria.x + 12, y: P.portaria.y + 4.5, class: 'esp-nome claro', 'text-anchor': 'middle' }, svg).textContent = 'Portaria';
     }
-    boxSvg.appendChild(svg);
+    svg.querySelectorAll('text:not(.rua-nome)').forEach((t) => t.setAttribute('transform', `rotate(-90 ${t.getAttribute('x')} ${t.getAttribute('y')})`));
+    boxSvg.appendChild(svgRaiz);
     legenda.innerHTML = Object.entries(STATUS).map(([k, [rot, cls]]) => `<li><span class="amostra ${cls}"></span>${rot} <b>${P.contagem[k]}</b></li>`).join('');
-    if (reduzir) svg.classList.remove('carregando');
-    else setTimeout(() => requestAnimationFrame(() => svg.classList.remove('carregando')), 60);
-    svg.addEventListener('click', (e) => e.target._lote && selecionarLote(e.target._lote, { focar: !celular.matches }));
-    svg.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target._lote) { e.preventDefault(); selecionarLote(e.target._lote, { focar: !celular.matches }); } });
+    if (reduzir) svgRaiz.classList.remove('carregando');
+    else setTimeout(() => requestAnimationFrame(() => svgRaiz.classList.remove('carregando')), 60);
+    svgRaiz.addEventListener('click', (e) => e.target._lote && selecionarLote(e.target._lote, { focar: !celular.matches }));
+    svgRaiz.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target._lote) { e.preventDefault(); selecionarLote(e.target._lote, { focar: !celular.matches }); } });
   }
 
   /* ---------- lote selecionado ---------- */
   const loteTit = $('[data-lote-tit]'), loteSub = $('[data-lote-sub]'), loteWa = $('[data-lote-wa]');
   const mlTit = $('[data-ml-tit]'), mlSub = $('[data-ml-sub]'), modalLote = $('.modal-lote');
-  const barraBtn = $('.barra-fixa [data-escolher]'), barraTxt = $('.barra-fixa [data-escolher-txt]'), barraWa = $('[data-barra-wa]');
+  const cLote = $('.c-lote'), loteAbrir = $('[data-lote-abrir]'), navWa = $('[data-nav-wa]');
+  const statusEl = $('[data-t="status"]');
+  const textoStatus = () => (planta ? `${atual.status} · ${planta.contagem.disp} lotes disponíveis` : `${atual.tipo} · ${atual.status.toLowerCase()}`);
+  function abrirLote(abrir) {
+    cLote.classList.toggle('recolhido', !abrir);
+    loteAbrir.setAttribute('aria-expanded', String(abrir));
+    loteAbrir.setAttribute('aria-label', abrir ? 'Cartão do lote aberto' : 'Ver lote');
+  }
+  loteAbrir.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (celular.matches && !loteSel && planta) { abrirPlanta(); return; }
+    abrirLote(cLote.classList.contains('recolhido'));
+  });
+  $('[data-lote-fechar]').addEventListener('click', (e) => { e.stopPropagation(); abrirLote(false); });
+  $('[data-lote-sim]').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!celular.matches && janela.classList.contains('oculta-sim')) ligarCartao('sim', true);
+    $('.c-sim').animate([{ boxShadow: '0 0 0 0 rgba(226,197,139,0)' }, { boxShadow: '0 0 0 3px rgba(226,197,139,.85)' }, { boxShadow: '0 0 0 0 rgba(226,197,139,0)' }], { duration: 1100 });
+    if (celular.matches) $('.c-sim').scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'center' });
+  });
   let msgLote = '';
   function pilulaPadrao() {
     palco.classList.remove('com-lote'); cAerea.classList.remove('com-casa');
     modalLote.classList.remove('com-lote');
     mlTit.textContent = 'Toque em um lote verde'; mlSub.textContent = 'Os lotes disponíveis estão em verde.';
     msgLote = '';
-    $$('[data-escolher-txt]').forEach((el) => (el.textContent = planta ? 'Escolher meu lote' : 'Receber o material completo'));
+    $$('[data-escolher-txt]').forEach((el) => (el.textContent = planta ? 'Escolher lote' : 'Material'));
+    rolar(statusEl, textoStatus(), 90);
+    abrirLote(false);
     if (planta) {
       rolar(loteTit, 'Escolha um lote'); rolar(loteSub, celular.matches ? 'toque em Escolher meu lote' : 'na planta ao lado', 60);
       loteWa.href = wa(`Olá! Quero saber dos lotes disponíveis ${atual.em} ${atual.nome}.`);
@@ -225,7 +249,7 @@
       rolar(loteTit, atual.curto); rolar(loteSub, atual.status, 60);
       loteWa.href = wa(`Olá! Tenho interesse ${atual.em} ${atual.nome}. Pode me enviar mais informações?`);
     }
-    barraWa.href = loteWa.href;
+    navWa.href = loteWa.href;
   }
   function selecionarLote(l, opc = {}) {
     if (rectSel) rectSel.classList.remove('sel');
@@ -243,6 +267,7 @@
       modalLote.classList.remove('com-lote');
       loteWa.href = wa(`Olá! Vi que o lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome} foi vendido. Tem algum parecido disponível?`);
       cAerea.classList.remove('com-casa');
+      abrirLote(true);
       if (irAoMapa) avisar(`${titulo} já foi vendido`);
       return;
     }
@@ -254,10 +279,10 @@
       : `Olá! Tenho interesse no lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome} (${l.area} m², ${brl(l.preco)}). Ele ainda está disponível?`;
     loteWa.href = wa(msgLote);
     $('[data-ml="wa"]').href = loteWa.href;
-    barraWa.href = loteWa.href;
-    barraTxt.textContent = l.status === 'res' ? 'Avisar se o lote liberar' : `Quero o lote ${l.num} da quadra ${l.quadra}`;
+    navWa.href = loteWa.href;
     palco.classList.add('com-lote');
     cAerea.classList.add('com-casa');
+    abrirLote(true);
     sim.valor = l.preco; sim.ref = `lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome}`;
     calcular();
     if (!celular.matches && janela.classList.contains('oculta-sim')) ligarCartao('sim', true);
@@ -377,6 +402,7 @@
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     visor.hidden = true;
+    if (!lista.hidden) { fecharSeletor(); return; }
     if (document.body.classList.contains('planta-aberta')) fecharPlanta();
     else expandir(null);
   });
@@ -418,26 +444,35 @@
   $('[data-acao="planta"]').addEventListener('click', () => expandir('planta'));
 
   /* ---------- celular: planta em tela cheia ---------- */
-  const ZOOMS = [560, 760, 1000, 1300];
-  let zoomI = 1;
+  const ZOOMS = ['100%', '140%', '190%', '250%'];
+  let zoomI = 0;
   function abrirPlanta() {
     if (!planta) { window.open(wa(`Olá! Quero receber o material completo ${atual.de} ${atual.nome}.`), '_blank', 'noopener'); return; }
     if (!celular.matches) { expandir('planta'); return; }
     document.body.classList.add('planta-aberta');
-    $('.c-planta').style.setProperty('--zoom', `${ZOOMS[zoomI]}px`);
+    $('.c-planta').style.setProperty('--zoom', ZOOMS[zoomI]);
     $('[data-fechar-planta]').focus();
   }
   function fecharPlanta() { document.body.classList.remove('planta-aberta'); }
-  $$('[data-escolher]').forEach((b) => b.addEventListener('click', () => {
-    if (b.closest('.barra-fixa') && msgLote) { window.open(wa(msgLote), '_blank', 'noopener'); return; }
-    abrirPlanta();
+  // navegação de aplicativo (celular)
+  const irPara = (el) => el.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
+  $$('[data-nav]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.nav;
+    if (k === 'mapa') window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' });
+    else if (k === 'sim') irPara($('.c-sim'));
+    else if (k === 'galeria') irPara($('.c-galeria'));
+    else if (k === 'lote') abrirPlanta();
   }));
   $('[data-fechar-planta]').addEventListener('click', fecharPlanta);
-  // a barra fixa só aparece quando o botão da página sai da tela
-  new IntersectionObserver(([e]) => document.body.classList.toggle('escolher-visivel', e.isIntersecting)).observe($('.janela .btn-escolher'));
+  // seletor de empreendimento (celular)
+  const seletor = $('.seletor'), lista = $('.seletor-lista');
+  const fecharSeletor = () => { lista.hidden = true; seletor.setAttribute('aria-expanded', 'false'); };
+  seletor.addEventListener('click', () => { lista.hidden = false; seletor.setAttribute('aria-expanded', 'true'); $('.sl-item.ativo', lista)?.focus(); });
+  $('[data-fechar-seletor]').addEventListener('click', fecharSeletor);
+  lista.addEventListener('click', (e) => { const it = e.target.closest('.sl-item'); if (!it) return; fecharSeletor(); trocar(it.dataset.aba); window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' }); });
   $$('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
     zoomI = Math.max(0, Math.min(ZOOMS.length - 1, zoomI + Number(b.dataset.zoom)));
-    $('.c-planta').style.setProperty('--zoom', `${ZOOMS[zoomI]}px`);
+    $('.c-planta').style.setProperty('--zoom', ZOOMS[zoomI]);
   }));
   $('[data-ml="mapa"]').addEventListener('click', () => {
     fecharPlanta();
@@ -506,21 +541,30 @@
         const { Map3DElement, Marker3DElement } = await google.maps.importLibrary('maps3d');
         M3D = Marker3DElement;
         const cidade = { lat: cfg.mapa.cidade[0], lng: cfg.mapa.cidade[1], altitude: 0 };
-        mapa = new Map3DElement({ center: { ...cidade, altitude: 215 }, range: 9000, tilt: 45, heading: 0, mode: 'HYBRID', defaultUIHidden: true });
+        mapa = new Map3DElement({ center: { ...cidade, altitude: 215 }, range: 9000, tilt: 45, heading: 0, mode: 'SATELLITE', defaultUIHidden: true });
         caixa.append(mapa);
         tipo = '3d';
         setTimeout(() => ir(atual), reduzir ? 0 : 1200);
       } catch (e3d) {
         try {
           const { Map } = await google.maps.importLibrary('maps');
-          mapa = new Map(caixa, { center: alvo(atual), zoom: 14, mapTypeId: 'hybrid', tilt: 45, disableDefaultUI: true, zoomControl: true, gestureHandling: 'cooperative' });
+          mapa = new Map(caixa, { center: alvo(atual), zoom: 14, mapTypeId: 'satellite', tilt: 45, disableDefaultUI: true, zoomControl: true, gestureHandling: 'cooperative' });
           tipo = '2d';
           setTimeout(() => ir(atual), 800);
         } catch (e2d) { falhou(); }
       }
     }
+    const bRuas = $('[data-ruas]');
+    bRuas?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const on = bRuas.getAttribute('aria-pressed') !== 'true';
+      bRuas.setAttribute('aria-pressed', String(on));
+      if (!mapa) return;
+      if (tipo === '3d') mapa.mode = on ? 'HYBRID' : 'SATELLITE';
+      else mapa.setMapTypeId(on ? 'hybrid' : 'satellite');
+    });
     iniciar();
-    mapaReal = { ir: (emp) => ir(emp), perto: () => ir(atual, true) };
+    mapaReal = { definirVista,  ir: (emp) => ir(emp), perto: () => ir(atual, true) };
   }
 
   /* ---------- abas ---------- */
@@ -556,13 +600,21 @@
     else cort.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 380, easing: EASE, fill: 'forwards' }).onfinish = fim;
     // títulos e mergulho
     rolar($('[data-t="curto"]'), atual.curto, 0);
-    rolar($('[data-t="tipo"]'), atual.tipo, 70);
+    rolar($('[data-t="curtoSel"]'), atual.curto.replace('Complexo ', ''), 0);
+    $$('.sl-item').forEach((it) => it.classList.toggle('ativo', it.dataset.aba === atual.slug));
     rolar($('[data-t="tituloPlanta"]'), atual.planta ? `Planta ${atual.de} ${atual.curto}` : atual.curto, 140);
     rolar($('[data-t="local"]'), atual.local, 210);
     janela.classList.remove('mergulho'); void janela.offsetWidth; janela.classList.add('mergulho');
     setTimeout(() => janela.classList.remove('mergulho'), 1000);
     const pl = atual.planta ? window.Impera.gerarPlanta(atual.planta) : null;
     avisar(pl ? `${atual.curto}: ${pl.contagem.disp} lotes disponíveis` : `${atual.curto}: ${atual.status.toLowerCase()}`);
+  }
+
+  /* ---------- modo apresentação (?apresentacao): escolhe um lote sozinho ---------- */
+  if (/[?&]apresentacao\b/.test(location.search)) {
+    const escolher = () => { const l = planta?.lotes.filter((x) => x.status === 'disp')[5]; if (l) selecionarLote(l); };
+    if (mapaReal) { setTimeout(escolher, 8000); setTimeout(() => { mapaReal.definirVista('maquete'); avisar('Maquete 3D: a casa sendo construída no lote'); }, 13000); }
+    else setTimeout(escolher, 3600);
   }
 
   /* ---------- início ---------- */

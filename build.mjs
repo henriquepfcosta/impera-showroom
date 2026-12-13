@@ -37,6 +37,7 @@ const I = {
   prox: sv('<path d="m9 6 6 6-6 6"/>'),
   play: sv('<path d="M8 5v14l11-7Z" fill="currentColor"/>', 'ico ico-l ico-play'),
   pausa: sv('<path d="M8 5v14M16 5v14" stroke-width="2.4"/>', 'ico ico-l ico-pausa'),
+  baixo: sv('<path d="m6 9 6 6 6-6"/>'),
   seta: sv('<path d="M4 12h16m-6-6 6 6-6 6"/>', 'ico ico-l ico-seta'),
   ok: sv('<path d="m5 12 4.5 4.5L19 7"/>'),
   mapa: sv('<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
@@ -104,7 +105,15 @@ function showroom(p, raiz, h1, real = false) {
         .map((o) => `<a class="aba${o.slug === p.slug ? ' ativa' : ''}" href="${raiz}empreendimentos/${o.slug}/" data-aba="${o.slug}"${o.slug === p.slug ? ' aria-current="page"' : ''}>${I[o.icone]}<span>${esc(o.curto.replace('Complexo ', ''))}</span></a>`)
         .join('\n      ')}
     </nav>
-    <a class="btn-vidro glass sr-wa" href="${wa(MSG_GERAL)}" target="_blank" rel="noopener">${I.wa}<span>Falar com um consultor</span></a>
+    <button type="button" class="seletor glass" aria-haspopup="dialog" aria-expanded="false" aria-controls="seletor-lista"><span class="seletor-rot">Empreendimento</span><strong data-t="curtoSel">${esc(p.curto.replace('Complexo ', ''))}</strong>${I.baixo}</button>
+    <a class="btn-vidro glass sr-wa" href="${wa(MSG_GERAL)}" target="_blank" rel="noopener" aria-label="Falar com um consultor no WhatsApp">${I.wa}<span>Falar com um consultor</span></a>
+  </div>
+
+  <div class="seletor-lista" id="seletor-lista" role="dialog" aria-label="Escolha o empreendimento" hidden>
+    <div class="sl-cab"><p>Empreendimentos</p><button type="button" class="btn-redondo" data-fechar-seletor aria-label="Fechar">×</button></div>
+    ${empreendimentos
+      .map((o) => `<button type="button" class="sl-item${o.slug === p.slug ? ' ativo' : ''}" data-aba="${o.slug}"><span class="sl-foto" style="background-image:url('${esc(o.imagem)}')"></span><span class="sl-txt"><strong>${esc(o.curto)}</strong><span>${esc(o.tipo)}, ${esc(o.status.toLowerCase())}</span></span>${I.prox}</button>`)
+      .join('\n    ')}
   </div>
 
   <nav class="trilho glass" aria-label="Controles do showroom">
@@ -128,61 +137,51 @@ function showroom(p, raiz, h1, real = false) {
           <canvas class="aerea-canvas"></canvas>
           ${real ? '<div class="mapa-real" aria-label="Mapa de satélite do Google com o empreendimento"></div>' : ''}
           <div class="aerea-grad"></div>
-          <span class="chip glass chip-vivo"><i class="ponto"></i><span data-chip-vista>${real ? 'Mapa real' : 'Vista aérea 3D'}</span></span>
-          <span class="aerea-relogio">Sobrevoo · <time data-relogio>00:00:00</time></span>
-          <span class="selo-ilustr" data-selo-vista>${real ? 'Imagens do Google · localização a confirmar' : 'Representação ilustrativa'}</span>
-          ${real ? '<div class="modo-vista glass" role="group" aria-label="Tipo de vista"><button type="button" class="ativo" data-modo="real" aria-pressed="true">Mapa real</button><button type="button" data-modo="maquete" aria-pressed="false">Maquete 3D</button></div>' : ''}
-          <div class="casa-tipo glass" role="group" aria-label="Casa simulada no lote">
-            <button type="button" class="ativo" data-casa="terrea" aria-pressed="true">Casa térrea</button><button type="button" data-casa="sobrado" aria-pressed="false">Sobrado</button>
+          <div class="aerea-topo">
+            <span class="chip glass chip-vivo"><i class="ponto"></i><span data-chip-vista>${real ? 'Mapa real' : 'Vista aérea 3D'}</span></span>
+            <span class="selo-ilustr" data-selo-vista>${real ? 'Imagens do Google · localização a confirmar' : 'Representação ilustrativa'}</span>
+            <span class="aerea-acoes">
+              ${real ? '<button type="button" class="chip glass chip-ruas" data-ruas aria-pressed="false">Ruas</button><span class="modo-vista glass" role="group" aria-label="Tipo de vista"><button type="button" class="ativo" data-modo="real" aria-pressed="true">Mapa real</button><button type="button" data-modo="maquete" aria-pressed="false">Maquete 3D</button></span>' : ''}
+              <span class="casa-tipo glass" role="group" aria-label="Casa simulada no lote"><button type="button" class="ativo" data-casa="terrea" aria-pressed="true">Térrea</button><button type="button" data-casa="sobrado" aria-pressed="false">Sobrado</button></span>
+            </span>
           </div>
-          <div class="aerea-nome"><strong data-t="curto" class="rola">${esc(p.curto)}</strong><span data-t="tipo" class="rola">${esc(p.tipo)}</span></div>
-          <div class="c-lote glass" data-card="lote">
-            <span class="lote-ico">${I.lote}</span>
-            <div class="lote-txt"><strong class="rola" data-lote-tit>Escolha um lote</strong><span class="rola" data-lote-sub>na planta ao lado</span></div>
-            <a class="btn-redondo btn-wa-ouro" data-lote-wa href="${wa(MSG_GERAL)}" target="_blank" rel="noopener" aria-label="Falar sobre este lote no WhatsApp">${I.wa}</a>
+          <div class="aerea-nome">
+            <strong data-t="curto" class="rola">${esc(p.curto)}</strong>
+            <span class="aerea-status rola" data-t="status">${esc(p.tipo)}</span>
+          </div>
+          <div class="c-lote glass recolhido" data-card="lote">
+            <div class="lote-corpo">
+              <button type="button" class="btn-sem lote-fechar" data-lote-fechar aria-label="Recolher o cartão do lote">${I.prox}</button>
+              <div class="lote-txt"><strong class="rola" data-lote-tit>Escolha um lote</strong><span class="rola" data-lote-sub>na planta ao lado</span></div>
+              <button type="button" class="btn-sem lote-sim" data-lote-sim aria-label="Simular a parcela deste lote">${I.calc}</button>
+              <a class="btn-redondo btn-wa-lote" data-lote-wa href="${wa(MSG_GERAL)}" target="_blank" rel="noopener" aria-label="Falar sobre este lote no WhatsApp">${I.wa}</a>
+            </div>
+            <button type="button" class="lote-abrir" data-lote-abrir aria-expanded="false" aria-label="Ver lote">${I.lote}</button>
           </div>
         </div>
-        <button type="button" class="btn btn-ouro btn-escolher" data-escolher>${I.planta}<span data-escolher-txt>${temPlanta ? 'Escolher meu lote' : 'Receber o material completo'}</span></button>
-        <div class="linha-inf">
-          <div class="card c-local" data-card="local">
-            <svg class="local-mapa" viewBox="0 0 240 110" aria-hidden="true">
-              <g class="ruas"><path d="M-10 78 C 40 70, 80 40, 130 46 S 210 70, 250 30"/><path d="M60 -10 C 70 30, 90 70, 84 120"/><path d="M150 -10 C 140 30, 170 60, 160 120"/><path d="M-10 30 C 50 26, 120 20, 250 12" class="fina"/><path d="M0 100 C 60 96, 160 104, 250 92" class="fina"/></g>
-              <g class="pino"><circle cx="124" cy="46" r="14" class="pulso"/><circle cx="124" cy="46" r="5"/></g>
-            </svg>
-            <div class="local-cab"><h2 class="card-tit-p">Localização</h2><span class="rola" data-t="local">${esc(p.local)}</span></div>
-            <ul class="distancias"${rv(p, 'distancias')}>${p.distancias.map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join('')}</ul>
-            <a class="link-ouro local-link" data-mapa target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(`${p.nome} ${p.local}`)}">Abrir no mapa ${I.mapa}</a>
+        <div class="card c-sim" data-card="sim">
+          <span class="sim-ico" title="Simulação ilustrativa com taxa de exemplo de 0,9% ao mês">${I.calc}</span>
+          <div class="sim-bloco sim-entrada" role="group" aria-label="Entrada">
+            <span class="sim-rot">Entrada</span>
+            <span class="chips">${[10, 20, 30].map((v) => `<button type="button" class="chip-ent${v === 20 ? ' ativo' : ''}" data-entrada="${v}">${v}%</button>`).join('')}</span>
           </div>
-          <div class="pilha-sim">
-            <div class="card c-sim" data-card="sim">
-              <div class="sim-topo"><span class="sim-ico">${I.calc}</span><span class="sim-rot" data-revisar>Simulação ilustrativa</span></div>
-              <div class="sim-corpo">
-                <div class="sim-entrada" role="group" aria-label="Entrada">
-                  <span>Entrada</span>
-                  ${[10, 20, 30].map((v) => `<button type="button" class="chip-ent${v === 20 ? ' ativo' : ''}" data-entrada="${v}">${v}%</button>`).join('')}
-                </div>
-                <p class="sim-parcela" aria-live="polite"><span data-sim="n">60×</span> <strong data-sim="parcela">R$ 0</strong></p>
-                <p class="sim-linha"><span>Valor <b data-sim="valor">R$ 0</b></span><span>Total <b data-sim="total">R$ 0</b></span></p>
-              </div>
-              <a class="btn-escuro" data-sim="wa" href="#" target="_blank" rel="noopener">${I.wa}Enviar simulação</a>
-              <p class="sim-nota" data-revisar>Simulação ilustrativa, taxa de 0,9% a.m.</p>
-            </div>
-            <div class="card c-prazo" data-card="prazo">
-              <div class="prazo-trilho" role="slider" tabindex="0" aria-label="Prazo em meses" aria-valuemin="12" aria-valuemax="120" aria-valuenow="60" aria-valuetext="60 meses">
-                <div class="prazo-fill"><span class="prazo-ico">${I.cal}</span></div>
-                <span class="prazo-txt"><b data-prazo>60</b> meses</span>
-              </div>
-            </div>
+          <div class="sim-bloco sim-prazo">
+            <span class="sim-rot">Prazo <b data-prazo>60</b> meses</span>
+            <div class="prazo-trilho" role="slider" tabindex="0" aria-label="Prazo em meses" aria-valuemin="12" aria-valuemax="120" aria-valuenow="60" aria-valuetext="60 meses"><div class="prazo-fill"></div><span class="prazo-pega"></span></div>
           </div>
+          <div class="sim-bloco sim-res" aria-live="polite">
+            <span class="sim-rot">Parcela estimada</span>
+            <p class="sim-parcela"><span data-sim="n">60×</span> <strong data-sim="parcela">R$ 0</strong></p>
+            <span class="sim-linha" data-revisar>Lote <b data-sim="valor">R$ 0</b> · total <b data-sim="total">R$ 0</b> · ilustrativa</span>
+          </div>
+          <a class="btn-sim" data-sim="wa" href="#" target="_blank" rel="noopener">${I.wa}<span>Enviar</span></a>
         </div>
       </div>
       <div class="col-dir">
         <div class="card c-planta" data-card="planta" role="region" aria-labelledby="tit-planta">
           <div class="card-cab">
-            <div>
-              <h2 id="tit-planta" class="card-tit rola" data-t="tituloPlanta">${temPlanta ? `Planta ${p.de} ${esc(p.curto)}` : esc(p.curto)}</h2>
-              <ul class="legenda" aria-label="Legenda"></ul>
-            </div>
+            <h2 id="tit-planta" class="card-tit rola" data-t="tituloPlanta">${temPlanta ? `Planta ${p.de} ${esc(p.curto)}` : esc(p.curto)}</h2>
+            <ul class="legenda" aria-label="Legenda"></ul>
             <button type="button" class="btn-redondo btn-girar" data-acao="ampliar-planta" aria-label="Ampliar a planta">${I.exp}</button>
             <button type="button" class="btn-redondo modal-fechar" data-fechar-planta aria-label="Fechar a planta">×</button>
           </div>
@@ -205,8 +204,19 @@ function showroom(p, raiz, h1, real = false) {
             <div class="ml-acoes">
               <button type="button" class="btn btn-ouro btn-p" data-ml="mapa">Ver no mapa</button>
               <button type="button" class="btn btn-contorno btn-p" data-ml="sim">Simular</button>
-              <a class="btn btn-contorno btn-p" data-ml="wa" target="_blank" rel="noopener" href="${wa(MSG_GERAL)}">${I.wa}Quero este lote</a>
+              <a class="btn btn-contorno btn-p" data-ml="wa" target="_blank" rel="noopener" href="${wa(MSG_GERAL)}">${I.wa}Quero</a>
             </div>
+          </div>
+        </div>
+        <div class="card c-local" data-card="local">
+          <svg class="local-mapa" viewBox="0 0 240 110" aria-hidden="true">
+            <g class="ruas"><path d="M-10 78 C 40 70, 80 40, 130 46 S 210 70, 250 30"/><path d="M60 -10 C 70 30, 90 70, 84 120"/><path d="M150 -10 C 140 30, 170 60, 160 120"/><path d="M-10 30 C 50 26, 120 20, 250 12" class="fina"/><path d="M0 100 C 60 96, 160 104, 250 92" class="fina"/></g>
+            <g class="pino"><circle cx="124" cy="46" r="14" class="pulso"/><circle cx="124" cy="46" r="5"/></g>
+          </svg>
+          <div class="local-corpo">
+            <div class="local-cab"><h2 class="card-tit-p">Localização</h2><span class="rola" data-t="local">${esc(p.local)}</span></div>
+            <ul class="distancias"${rv(p, 'distancias')}>${p.distancias.map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join('')}</ul>
+            <a class="link-ouro local-link" data-mapa target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(`${p.nome} ${p.local}`)}">Abrir no mapa ${I.mapa}</a>
           </div>
         </div>
         <div class="card c-galeria" data-card="galeria">
@@ -226,10 +236,13 @@ function showroom(p, raiz, h1, real = false) {
     </section>
   </div>
 
-  <div class="barra-fixa">
-    <button type="button" class="btn btn-ouro" data-escolher><span data-escolher-txt>${temPlanta ? 'Escolher meu lote' : 'Receber o material completo'}</span></button>
-    <a class="btn-redondo btn-wa-ouro" data-barra-wa href="${wa(MSG_GERAL)}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">${I.wa}</a>
-  </div>
+  <nav class="nav-app glass" aria-label="Navegação do showroom">
+    <button type="button" data-nav="mapa">${I.pin}<span>Mapa</span></button>
+    <button type="button" data-nav="sim">${I.calc}<span>Simular</span></button>
+    <button type="button" class="nav-lote" data-nav="lote">${I.lote}<span data-escolher-txt>${temPlanta ? 'Escolher lote' : 'Material'}</span></button>
+    <button type="button" data-nav="galeria">${I.galeria}<span>Galeria</span></button>
+    <a href="${wa(MSG_GERAL)}" target="_blank" rel="noopener" data-nav-wa>${I.wa}<span>Contato</span></a>
+  </nav>
 
   <div class="aviso glass" role="status" aria-live="polite"><span class="aviso-ok">${I.ok}</span><span data-aviso></span></div>
   <a class="sr-descer" href="#conteudo">Conheça a Impera ${I.prox}</a>

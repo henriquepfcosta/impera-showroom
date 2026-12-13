@@ -577,7 +577,7 @@
     /* ---- simulação de obra sobre o mapa real ----
        Posição do lote: a planta é ilustrativa, então o lote é posicionado em torno da
        coordenada do empreendimento, na escala da área dos lotes (a confirmar com a planta oficial). */
-    const OBRA = { base: { heading: 0, tilt: 270, roll: 0 }, frenteNorte: 180, vetor: true, range: 85, tilt: 62 };
+    const OBRA = { base: { heading: 0, tilt: 270, roll: 0 }, frenteNorte: 180, vetor: true, range: 78, tilt: 60, ajusteChao: 12 };
     window.ImperaObra = OBRA;
     const urlModelo = (n) => new URL(`${cfg.raiz}assets/modelos/${n}.glb`, location.href).href;
     const statusObra = $('[data-obra]'), etapaObra = $('[data-obra-etapa]'), fillObra = $('[data-obra-fill]');
@@ -631,7 +631,7 @@
       ultimo = 'obra';
       const chao = await altitudeChao(g.centro);
       if (id !== obraId) return;
-      const cam = { center: { ...g.centro, altitude: chao }, range: OBRA.range, tilt: OBRA.tilt, heading: 30 };
+      const cam = { center: { ...g.centro, altitude: chao + OBRA.ajusteChao }, range: OBRA.range, tilt: OBRA.tilt, heading: 30 };
       const ori = { heading: OBRA.base.heading + g.heading, tilt: OBRA.base.tilt, roll: OBRA.base.roll };
       if (marcador) { marcador.remove(); marcador = null; }
       try {
@@ -639,7 +639,7 @@
         mapa.append(obraContorno);
       } catch (e) { obraContorno = null; }
       try {
-        marcador = new M3D({ position: { ...g.centro, altitude: 28 }, altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, label: `Lote ${l.num} · Quadra ${l.quadra}` });
+        marcador = new M3D({ position: { ...g.centro, altitude: 16 }, altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, label: `Lote ${l.num} · Quadra ${l.quadra}` });
         mapa.append(marcador);
       } catch (e) { marcador = null; }
       const etapas = [

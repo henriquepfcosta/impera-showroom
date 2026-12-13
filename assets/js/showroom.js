@@ -80,8 +80,9 @@
 
   // vista aérea: cópia ampliada do sobrevoo
   const aerea = $('.aerea-canvas'), actx = aerea.getContext('2d');
+  const cAerea = $('.c-aerea');
   function copiarAerea() {
-    if (!motor) return;
+    if (!motor || cAerea.dataset.vista === 'real') return;
     const r = aerea.getBoundingClientRect();
     const w = Math.max(2, Math.round(r.width)), h = Math.max(2, Math.round(r.height));
     if (aerea.width !== w || aerea.height !== h) { aerea.width = w; aerea.height = h; }
@@ -210,7 +211,6 @@
   const loteTit = $('[data-lote-tit]'), loteSub = $('[data-lote-sub]'), loteWa = $('[data-lote-wa]');
   const mlTit = $('[data-ml-tit]'), mlSub = $('[data-ml-sub]'), modalLote = $('.modal-lote');
   const barraBtn = $('.barra-fixa [data-escolher]'), barraTxt = $('.barra-fixa [data-escolher-txt]'), barraWa = $('[data-barra-wa]');
-  const cAerea = $('.c-aerea');
   let msgLote = '';
   function pilulaPadrao() {
     palco.classList.remove('com-lote'); cAerea.classList.remove('com-casa');
@@ -232,6 +232,7 @@
     loteSel = l; rectSel = l._rect; rectSel?.classList.add('sel');
     const irAoMapa = opc.focar !== false;
     if (irAoMapa) motor?.focar(l);
+    if (irAoMapa && mapaReal && cAerea.dataset.vista === 'real') mapaReal.perto();
     const titulo = `Quadra ${l.quadra}, lote ${l.num}`;
     rolar(loteTit, titulo);
     mlTit.textContent = titulo;
@@ -260,7 +261,7 @@
     sim.valor = l.preco; sim.ref = `lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome}`;
     calcular();
     if (!celular.matches && janela.classList.contains('oculta-sim')) ligarCartao('sim', true);
-    if (irAoMapa) avisar(`${titulo}: simulando a construção`);
+    if (irAoMapa) avisar(mapaReal && cAerea.dataset.vista === 'real' ? `${titulo}: posição exata no mapa depende da planta oficial` : `${titulo}: simulando a construção`);
   }
   loteWa.addEventListener('click', () => {
     const o = document.createElement('span'); o.className = 'onda';
@@ -393,7 +394,7 @@
       $('[data-acao="planta"]').classList.toggle('ativo', novo === 'planta');
     });
   }
-  cAerea.addEventListener('click', (e) => { if (celular.matches || e.target.closest('.c-lote, .casa-tipo')) return; expandir('aerea'); });
+  cAerea.addEventListener('click', (e) => { if (celular.matches || e.target.closest('.c-lote, .casa-tipo, .modo-vista, .mapa-real')) return; expandir('aerea'); });
   cAerea.addEventListener('keydown', (e) => { if (e.target === cAerea && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); expandir('aerea'); } });
   $('[data-acao="ampliar-planta"]').addEventListener('click', () => expandir('planta'));
 
@@ -441,13 +442,86 @@
   $('[data-ml="mapa"]').addEventListener('click', () => {
     fecharPlanta();
     window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' });
-    if (loteSel) { motor?.focar(loteSel); avisar(`Quadra ${loteSel.quadra}, lote ${loteSel.num}: simulando a construção`); }
+    if (loteSel) { motor?.focar(loteSel); if (mapaReal && cAerea.dataset.vista === 'real') mapaReal.perto(); avisar(`Quadra ${loteSel.quadra}, lote ${loteSel.num}: ${mapaReal && cAerea.dataset.vista === 'real' ? 'posição a confirmar com a planta oficial' : 'simulando a construção'}`); }
   });
   $('[data-ml="sim"]').addEventListener('click', () => {
     fecharPlanta();
     if (loteSel) motor?.focar(loteSel);
     $('.c-sim').scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'center' });
   });
+
+  /* ---------- mapa real do Google (página /mapa/) ---------- */
+  var mapaReal = null;
+  if (cfg.mapa) {
+    const caixa = $('.mapa-real');
+    const chipV = $('[data-chip-vista]'), seloV = $('[data-selo-vista]');
+    const definirVista = (v) => {
+      cAerea.dataset.vista = v;
+      $$('.modo-vista button').forEach((b) => { const on = b.dataset.modo === v; b.classList.toggle('ativo', on); b.setAttribute('aria-pressed', String(on)); });
+      chipV.textContent = v === 'real' ? 'Mapa real' : 'Maquete 3D';
+      seloV.textContent = v === 'real' ? 'Imagens do Google · localização a confirmar' : 'Representação ilustrativa';
+      if (v === 'maquete' && loteSel) motor?.focar(loteSel);
+    };
+    $$('.modo-vista button').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); definirVista(b.dataset.modo); }));
+    // carregador oficial do Google Maps (importação dinâmica de bibliotecas)
+    ((g) => { let h, a, k; const p = 'The Google Maps JavaScript API', c = 'google', l = 'importLibrary', q = '__ib__', m = document; let b = window; b = b[c] || (b[c] = {}); const d = b.maps || (b.maps = {}), r = new Set(), e = new URLSearchParams(); const u = () => h || (h = new Promise((f, n) => { a = m.createElement('script'); e.set('libraries', [...r] + ''); for (k in g) e.set(k.replace(/[A-Z]/g, (t) => '_' + t[0].toLowerCase()), g[k]); e.set('callback', c + '.maps.' + q); a.src = `https://maps.${c}apis.com/maps/api/js?` + e; d[q] = f; a.onerror = () => (h = n(Error(p + ' could not load.'))); m.head.append(a); })); d[l] ? console.warn(p + ' only loads once.') : (d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n))); })({ key: cfg.mapa.chave, v: 'weekly', language: 'pt-BR', region: 'BR' });
+    const falhou = () => { definirVista('maquete'); $('.modo-vista').hidden = true; avisar('Não foi possível carregar o mapa real agora. Mostrando a maquete.'); };
+    window.gm_authFailure = falhou;
+    const alvo = (emp) => (emp.coord ? { lat: emp.coord[0], lng: emp.coord[1] } : { lat: cfg.mapa.cidade[0], lng: cfg.mapa.cidade[1] });
+    let mapa = null, tipo = null, marcador = null, ultimo = null;
+    const camera = (emp, perto) => ({ center: { ...alvo(emp), altitude: 0 }, range: emp.coord ? (perto ? 380 : 1150) : 6500, tilt: perto ? 62 : 58, heading: perto ? 35 : 20 });
+    function girar(emp, perto) {
+      if (tipo !== '3d' || reduzir) return;
+      mapa.addEventListener('gmp-animationend', () => {
+        if (ultimo !== emp.slug) return;
+        mapa.flyCameraAround({ camera: camera(emp, perto), durationMillis: 90000, rounds: 1 });
+      }, { once: true });
+    }
+    function marcar(emp, Marker3DElement) {
+      if (marcador) marcador.remove();
+      if (!emp.coord) return;
+      try {
+        marcador = new Marker3DElement({ position: { ...alvo(emp), altitude: 70 }, altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, label: emp.curto });
+        mapa.append(marcador);
+      } catch (e) { marcador = null; }
+    }
+    let M3D = null;
+    function ir(emp, perto = false) {
+      ultimo = emp.slug;
+      if (!mapa) return;
+      if (tipo === '3d') {
+        mapa.flyCameraTo({ endCamera: camera(emp, perto), durationMillis: perto ? 2500 : 4500 });
+        girar(emp, perto);
+        marcar(emp, M3D);
+      } else {
+        const c = alvo(emp);
+        mapa.panTo(c); mapa.setZoom(emp.coord ? (perto ? 18 : 16) : 13);
+        if (marcador) marcador.setMap(null);
+        if (emp.coord) marcador = new google.maps.Marker({ position: c, map: mapa, title: emp.nome });
+      }
+      if (!emp.coord && !perto) avisar(`${emp.curto}: localização a confirmar com a Impera`);
+    }
+    async function iniciar() {
+      try {
+        const { Map3DElement, Marker3DElement } = await google.maps.importLibrary('maps3d');
+        M3D = Marker3DElement;
+        const cidade = { lat: cfg.mapa.cidade[0], lng: cfg.mapa.cidade[1], altitude: 0 };
+        mapa = new Map3DElement({ center: cidade, range: 9000, tilt: 45, heading: 0, mode: 'HYBRID' });
+        caixa.append(mapa);
+        tipo = '3d';
+        setTimeout(() => ir(atual), reduzir ? 0 : 1200);
+      } catch (e3d) {
+        try {
+          const { Map } = await google.maps.importLibrary('maps');
+          mapa = new Map(caixa, { center: alvo(atual), zoom: 14, mapTypeId: 'hybrid', tilt: 45, disableDefaultUI: true, zoomControl: true, gestureHandling: 'cooperative' });
+          tipo = '2d';
+          setTimeout(() => ir(atual), 800);
+        } catch (e2d) { falhou(); }
+      }
+    }
+    iniciar();
+    mapaReal = { ir: (emp) => ir(emp), perto: () => ir(atual, true) };
+  }
 
   /* ---------- abas ---------- */
   const abas = $$('.aba'), ind = $('.abas-ind');
@@ -467,6 +541,7 @@
     abas.forEach((a) => { const on = a.dataset.aba === slug; a.classList.toggle('ativa', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
     moverInd();
     janela.classList.remove('exp-aerea', 'exp-planta'); fecharPlanta();
+    mapaReal?.ir(atual);
     // cortina na vista aérea
     const cort = document.createElement('div'); cort.className = 'cortina'; cAerea.appendChild(cort);
     const fim = () => {

@@ -346,3 +346,31 @@ p.rola, strong.rola, h2.rola { display: block; }
   .js .palco.intro .janela { transform: translateY(6%); opacity: 0; }
   .js .palco.intro .abas { transform: translateY(-40%); }
 }
+
+/* ---------- página /mapa/: Google Maps real na vista aérea ---------- */
+.pg-mapa .cena-canvas { filter: blur(26px) brightness(.55) saturate(.9); transform: scale(1.1); }
+.mapa-real { position: absolute; inset: 0; z-index: 0; background: #16241f; }
+.mapa-real > * { width: 100%; height: 100%; display: block; }
+.c-aerea[data-vista="real"] .aerea-canvas { visibility: hidden; }
+.c-aerea[data-vista="maquete"] .mapa-real { visibility: hidden; }
+.c-aerea[data-vista="real"] .aerea-grad { background: linear-gradient(to bottom, rgba(10, 18, 15, .5), transparent 22%, transparent 70%, rgba(10, 18, 15, .7)); }
+.c-aerea[data-vista="real"] .aerea-grad::after, .c-aerea[data-vista="real"] .aerea-relogio, .c-aerea[data-vista="real"] .casa-tipo { display: none; }
+.c-aerea[data-vista="real"] { cursor: default; }
+.aerea-grad, .chip-vivo, .selo-ilustr, .aerea-nome { pointer-events: none; }
+.modo-vista { position: absolute; z-index: 2; right: calc(1.6 * var(--u)); top: calc(1.6 * var(--u)); display: flex; padding: calc(.35 * var(--u)); gap: calc(.3 * var(--u)); border-radius: 999px; }
+.modo-vista button { font: inherit; font-size: calc(1.15 * var(--u)); font-weight: 600; padding: calc(.5 * var(--u)) calc(1.1 * var(--u)); border: 0; border-radius: 999px; background: transparent; color: var(--marfim); cursor: pointer; }
+.modo-vista button.ativo { background: var(--marfim); color: #0f1a16; }
+.pg-mapa .casa-tipo { top: calc(5.6 * var(--u)); }
+.pg-mapa .aerea-relogio { display: none; }
+@media (max-width: 900px) {
+  .pg-mapa .c-aerea { background: #16241f; border: 1px solid var(--card-borda); border-radius: calc(2.8 * var(--u)); overflow: hidden; height: calc(64svh - 17 * var(--u)); }
+  .pg-mapa .c-aerea .aerea-canvas, .pg-mapa .c-aerea .aerea-grad { display: block; }
+  .pg-mapa .c-aerea[data-vista="real"] .aerea-canvas { display: none; }
+  .pg-mapa .chip-vivo { left: calc(1.2 * var(--u)); top: calc(1.2 * var(--u)); }
+  .pg-mapa .selo-ilustr { left: calc(1.4 * var(--u)); right: auto; top: calc(5 * var(--u)); }
+  .pg-mapa .modo-vista { top: calc(1.2 * var(--u)); right: calc(1.2 * var(--u)); }
+  .pg-mapa .aerea-nome { left: calc(1.4 * var(--u)); bottom: calc(9 * var(--u)); }
+  .pg-mapa .casa-tipo { top: auto; right: calc(1.2 * var(--u)); bottom: calc(9.2 * var(--u)); }
+  .pg-mapa .c-lote { left: calc(.8 * var(--u)); right: calc(.8 * var(--u)); bottom: calc(.8 * var(--u)); }
+}
+.modo-vista[hidden] { display: none; }

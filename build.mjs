@@ -1,7 +1,7 @@
 // Gera as páginas estáticas do site a partir de src/dados.mjs.
 // Uso: node build.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { empresa, empreendimentos, areasDeInteresse } from './src/dados.mjs';
+import { empresa, empreendimentos, areasDeInteresse, GOOGLE_MAPS_CHAVE, MURIAE } from './src/dados.mjs';
 
 // Enquanto for demonstração, o site pede ao Google para não indexar. Para a versão oficial: OFICIAL=1 node build.mjs
 const DEMO = process.env.OFICIAL !== '1';
@@ -43,14 +43,15 @@ const I = {
   wa: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.7.7.7-2.6-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-3 3.4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3l-.4-.3-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg>',
 };
 
-function config(ativo, raiz) {
+function config(ativo, raiz, real) {
   return JSON.stringify({
+    mapa: real ? { chave: GOOGLE_MAPS_CHAVE, cidade: MURIAE } : null,
     whatsapp: empresa.whatsapp,
     taxaMensal: TAXA_MENSAL,
     ativo: ativo.slug,
     raiz,
     empreendimentos: empreendimentos.map((p) => ({
-      slug: p.slug, de: p.de, em: p.em, nome: p.nome, curto: p.curto, tipo: p.tipo, status: p.status, local: p.local, cena: p.cena,
+      slug: p.slug, coord: p.coord, de: p.de, em: p.em, nome: p.nome, curto: p.curto, tipo: p.tipo, status: p.status, local: p.local, cena: p.cena,
       planta: p.planta, valorRef: p.valorRef, distancias: p.distancias, imagem: p.imagem, resumo: p.resumo,
       diferenciais: p.diferenciais, revisar: p.revisar,
     })),
@@ -86,7 +87,7 @@ function rodape(raiz) {
 }
 
 /* ---------- Showroom (primeira tela) ---------- */
-function showroom(p, raiz, h1) {
+function showroom(p, raiz, h1, real = false) {
   const temPlanta = !!p.planta;
   return `<div id="palco" class="palco intro" data-ativo="${p.slug}">
   <div id="cena" class="cena" aria-hidden="true">
@@ -123,12 +124,14 @@ function showroom(p, raiz, h1) {
     <section class="janela glass oculta-local oculta-galeria" aria-labelledby="sr-h1">
       <h1 id="sr-h1" class="vh">${esc(h1)}</h1>
       <div class="col-esq">
-        <div class="card c-aerea" data-card="aerea" role="button" tabindex="0" aria-label="Ampliar a vista aérea">
+        <div class="card c-aerea" data-card="aerea" data-vista="${real ? 'real' : 'maquete'}" role="button" tabindex="0" aria-label="Ampliar a vista aérea">
           <canvas class="aerea-canvas"></canvas>
+          ${real ? '<div class="mapa-real" aria-label="Mapa de satélite do Google com o empreendimento"></div>' : ''}
           <div class="aerea-grad"></div>
-          <span class="chip glass chip-vivo"><i class="ponto"></i>Vista aérea 3D</span>
+          <span class="chip glass chip-vivo"><i class="ponto"></i><span data-chip-vista>${real ? 'Mapa real' : 'Vista aérea 3D'}</span></span>
           <span class="aerea-relogio">Sobrevoo · <time data-relogio>00:00:00</time></span>
-          <span class="selo-ilustr">Representação ilustrativa</span>
+          <span class="selo-ilustr" data-selo-vista>${real ? 'Imagens do Google · localização a confirmar' : 'Representação ilustrativa'}</span>
+          ${real ? '<div class="modo-vista glass" role="group" aria-label="Tipo de vista"><button type="button" class="ativo" data-modo="real" aria-pressed="true">Mapa real</button><button type="button" data-modo="maquete" aria-pressed="false">Maquete 3D</button></div>' : ''}
           <div class="casa-tipo glass" role="group" aria-label="Casa simulada no lote">
             <button type="button" class="ativo" data-casa="terrea" aria-pressed="true">Casa térrea</button><button type="button" data-casa="sobrado" aria-pressed="false">Sobrado</button>
           </div>
@@ -263,7 +266,7 @@ function contato(origem) {
 </section>`;
 }
 
-function pagina({ raiz, ativo, titulo, descricao, caminho, h1, corpo, jsonld }) {
+function pagina({ raiz, ativo, titulo, descricao, caminho, h1, corpo, jsonld, real = false }) {
   const url = empresa.site + '/' + caminho;
   return `<!doctype html>
 <html lang="pt-BR">
@@ -288,7 +291,7 @@ ${DEMO ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel="ca
 <link rel="stylesheet" href="${raiz}assets/css/showroom.css?v=${V}">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
 </head>
-<body class="pg-showroom">
+<body class="pg-showroom${real ? ' pg-mapa' : ''}">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo">
   <div class="topo-in">
@@ -302,12 +305,12 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
     </nav>
   </div>
 </header>
-${showroom(ativo, raiz, h1)}
+${showroom(ativo, raiz, h1, real)}
 <main id="conteudo">
 ${corpo}
 </main>
 ${rodape(raiz)}
-<script type="application/json" id="impera-config">${config(ativo, raiz)}</script>
+<script type="application/json" id="impera-config">${config(ativo, raiz, real)}</script>
 <script src="${raiz}assets/js/planta.js?v=${V}" defer></script>
 <script src="${raiz}assets/js/cena3d.js?v=${V}" defer></script>
 <script src="${raiz}assets/js/site.js?v=${V}" defer></script>
@@ -318,8 +321,9 @@ ${rodape(raiz)}
 }
 
 // ---------- Página inicial ----------
-function home() {
+function home(real = false) {
   const ativo = empreendimentos[0];
+  const raiz = real ? '../' : '';
   const corpo = `
 <section class="secao manifesto" id="sobre" aria-labelledby="manifesto-tit">
   <div class="manifesto-in">
@@ -369,11 +373,12 @@ function home() {
 ${contato('site')}`;
 
   return pagina({
-    raiz: '',
+    raiz,
+    real,
     ativo,
-    titulo: 'Impera Incorporações | Loteamentos e empreendimentos em Muriaé, MG',
+    titulo: real ? 'Impera Incorporações | Empreendimentos no mapa real de Muriaé, MG' : 'Impera Incorporações | Loteamentos e empreendimentos em Muriaé, MG',
     descricao: 'Loteamentos, condomínios e áreas de investimento em Muriaé e região. Sobrevoe os empreendimentos em 3D, escolha o lote na planta e simule a parcela.',
-    caminho: '',
+    caminho: real ? 'mapa/' : '',
     h1: 'Impera Incorporações: loteamentos e empreendimentos em Muriaé, MG',
     corpo,
     jsonld: {
@@ -443,6 +448,8 @@ ${contato(p.nome)}`;
 
 // ---------- Saída ----------
 writeFileSync('index.html', home());
+mkdirSync('mapa', { recursive: true });
+writeFileSync('mapa/index.html', home(true));
 for (const p of empreendimentos) {
   mkdirSync(`empreendimentos/${p.slug}`, { recursive: true });
   writeFileSync(`empreendimentos/${p.slug}/index.html`, emp(p));

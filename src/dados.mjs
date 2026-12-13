@@ -4,6 +4,10 @@
 
 const WP = 'https://imperaincorporacoes.com.br/wp-content/uploads/';
 
+// Chave do Google Maps (restrita ao site henriquepfcosta.github.io e à Maps JavaScript API)
+export const GOOGLE_MAPS_CHAVE = 'AIzaSyD8mP8z9YhmbGvPgl_KL5wdayuF-MDVNF8';
+export const MURIAE = [-21.13056, -42.36639];
+
 export const empresa = {
   nome: 'Impera Incorporações',
   site: 'https://imperaincorporacoes.com.br',
@@ -42,6 +46,7 @@ export const areasDeInteresse = [
 export const empreendimentos = [
   {
     slug: 'villa-real',
+    coord: [-21.143438, -42.362313], // posição no mapa (a confirmar com a Impera)
     de: 'do', em: 'no',
     cena: 'loteamento', icone: 'casa', valorRef: 85000,
     distancias: [['Centro de Muriaé', '6 min'], ['Hospital', '9 min'], ['BR-116', '4 min']],
@@ -63,6 +68,7 @@ export const empreendimentos = [
   },
   {
     slug: 'jardins',
+    coord: [-21.1211697, -42.352532], // posição no mapa (a confirmar com a Impera)
     de: 'do', em: 'no',
     cena: 'loteamento', icone: 'folha', valorRef: 93000,
     distancias: [['Centro de Muriaé', '8 min'], ['Escolas', '5 min'], ['BR-116', '7 min']],
@@ -84,6 +90,7 @@ export const empreendimentos = [
   },
   {
     slug: 'aldeia-do-lago',
+    coord: [-21.1556358, -42.3732833], // posição no mapa (a confirmar com a Impera)
     de: 'da', em: 'na',
     cena: 'loteamento', icone: 'onda', valorRef: 140000,
     distancias: [['Centro de Muriaé', '10 min'], ['Supermercado', '6 min'], ['BR-116', '5 min']],
@@ -105,6 +112,7 @@ export const empreendimentos = [
   },
   {
     slug: 'chale',
+    coord: null, // posição no mapa (a confirmar com a Impera)
     de: 'do', em: 'no',
     cena: 'chale', icone: 'chale', valorRef: 280000,
     distancias: [['Centro de Muriaé', '20 min'], ['Cachoeira', '5 min'], ['BR-116', '15 min']],
@@ -126,6 +134,7 @@ export const empreendimentos = [
   },
   {
     slug: 'cristo-redentor',
+    coord: [-21.1275582, -42.3662886], // posição no mapa (a confirmar com a Impera)
     de: 'do', em: 'no',
     cena: 'cristo', icone: 'cristo', valorRef: 180000,
     distancias: [['Centro de Muriaé', '7 min'], ['Rodoviária', '9 min'], ['BR-116', '6 min']],

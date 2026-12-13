@@ -5,6 +5,8 @@ import { empresa, empreendimentos, areasDeInteresse } from './src/dados.mjs';
 
 // Enquanto for demonstração, o site pede ao Google para não indexar. Para a versão oficial: OFICIAL=1 node build.mjs
 const DEMO = process.env.OFICIAL !== '1';
+// versão dos arquivos: força o navegador a baixar CSS e JS novos a cada publicação
+const V = Date.now().toString(36);
 const TAXA_MENSAL = 0.009; // taxa de exemplo do simulador (0,9% a.m.) — confirmar com a Impera
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -267,8 +269,8 @@ ${DEMO ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel="ca
 <link rel="icon" href="${raiz}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="${raiz}assets/fonts/Cardo-Regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="${raiz}assets/fonts/DMSans.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="${raiz}assets/css/estilo.css">
-<link rel="stylesheet" href="${raiz}assets/css/showroom.css">
+<link rel="stylesheet" href="${raiz}assets/css/estilo.css?v=${V}">
+<link rel="stylesheet" href="${raiz}assets/css/showroom.css?v=${V}">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
 </head>
 <body class="pg-showroom">
@@ -291,10 +293,10 @@ ${corpo}
 </main>
 ${rodape(raiz)}
 <script type="application/json" id="impera-config">${config(ativo, raiz)}</script>
-<script src="${raiz}assets/js/planta.js" defer></script>
-<script src="${raiz}assets/js/cena3d.js" defer></script>
-<script src="${raiz}assets/js/site.js" defer></script>
-<script src="${raiz}assets/js/showroom.js" defer></script>
+<script src="${raiz}assets/js/planta.js?v=${V}" defer></script>
+<script src="${raiz}assets/js/cena3d.js?v=${V}" defer></script>
+<script src="${raiz}assets/js/site.js?v=${V}" defer></script>
+<script src="${raiz}assets/js/showroom.js?v=${V}" defer></script>
 </body>
 </html>
 `;

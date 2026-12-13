@@ -135,6 +135,7 @@ export const empreendimentos = [
   {
     slug: 'cristo-redentor',
     coord: [-21.1275582, -42.3662886], // posição no mapa (a confirmar com a Impera)
+    altitude: 330, // altitude aproximada do morro, em metros, para centralizar a câmera
     de: 'do', em: 'no',
     cena: 'cristo', icone: 'cristo', valorRef: 180000,
     distancias: [['Centro de Muriaé', '7 min'], ['Rodoviária', '9 min'], ['BR-116', '6 min']],

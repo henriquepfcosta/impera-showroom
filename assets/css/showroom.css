@@ -374,3 +374,7 @@ p.rola, strong.rola, h2.rola { display: block; }
   .pg-mapa .c-lote { left: calc(.8 * var(--u)); right: calc(.8 * var(--u)); bottom: calc(.8 * var(--u)); }
 }
 .modo-vista[hidden] { display: none; }
+
+/* deixa à mostra a marca do Google, exigida no mapa */
+.c-aerea[data-vista="real"] .aerea-nome { bottom: calc(4.4 * var(--u)); }
+@media (max-width: 900px) { .pg-mapa .c-aerea[data-vista="real"] .aerea-nome { bottom: calc(10.4 * var(--u)); } .pg-mapa .c-aerea[data-vista="real"] .c-lote { bottom: calc(3.2 * var(--u)); } }

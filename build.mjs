@@ -51,7 +51,7 @@ function config(ativo, raiz, real) {
     ativo: ativo.slug,
     raiz,
     empreendimentos: empreendimentos.map((p) => ({
-      slug: p.slug, coord: p.coord, de: p.de, em: p.em, nome: p.nome, curto: p.curto, tipo: p.tipo, status: p.status, local: p.local, cena: p.cena,
+      slug: p.slug, coord: p.coord, altitude: p.altitude, de: p.de, em: p.em, nome: p.nome, curto: p.curto, tipo: p.tipo, status: p.status, local: p.local, cena: p.cena,
       planta: p.planta, valorRef: p.valorRef, distancias: p.distancias, imagem: p.imagem, resumo: p.resumo,
       diferenciais: p.diferenciais, revisar: p.revisar,
     })),

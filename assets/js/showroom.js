@@ -469,12 +469,12 @@
     window.gm_authFailure = falhou;
     const alvo = (emp) => (emp.coord ? { lat: emp.coord[0], lng: emp.coord[1] } : { lat: cfg.mapa.cidade[0], lng: cfg.mapa.cidade[1] });
     let mapa = null, tipo = null, marcador = null, ultimo = null;
-    const camera = (emp, perto) => ({ center: { ...alvo(emp), altitude: 0 }, range: emp.coord ? (perto ? 380 : 1150) : 6500, tilt: perto ? 62 : 58, heading: perto ? 35 : 20 });
+    const camera = (emp, perto) => ({ center: { ...alvo(emp), altitude: emp.altitude || 215 }, range: emp.coord ? (perto ? 380 : 1150) : 6500, tilt: perto ? 62 : 58, heading: perto ? 35 : 20 });
     function girar(emp, perto) {
       if (tipo !== '3d' || reduzir) return;
       mapa.addEventListener('gmp-animationend', () => {
         if (ultimo !== emp.slug) return;
-        mapa.flyCameraAround({ camera: camera(emp, perto), durationMillis: 90000, rounds: 1 });
+        mapa.flyCameraAround({ camera: camera(emp, perto), durationMillis: 90000, repeatCount: 1 });
       }, { once: true });
     }
     function marcar(emp, Marker3DElement) {
@@ -506,7 +506,7 @@
         const { Map3DElement, Marker3DElement } = await google.maps.importLibrary('maps3d');
         M3D = Marker3DElement;
         const cidade = { lat: cfg.mapa.cidade[0], lng: cfg.mapa.cidade[1], altitude: 0 };
-        mapa = new Map3DElement({ center: cidade, range: 9000, tilt: 45, heading: 0, mode: 'HYBRID' });
+        mapa = new Map3DElement({ center: { ...cidade, altitude: 215 }, range: 9000, tilt: 45, heading: 0, mode: 'HYBRID', defaultUIHidden: true });
         caixa.append(mapa);
         tipo = '3d';
         setTimeout(() => ir(atual), reduzir ? 0 : 1200);

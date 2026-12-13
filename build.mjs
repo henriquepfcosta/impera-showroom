@@ -295,7 +295,6 @@ function abertura() {
   <div class="ab-palco">
     <div class="ab-foto" style="--foto:url('${empresa.fotoResponsavel}')" role="img" aria-label="${esc(empresa.responsavel.nome)}, fundador da Impera"></div>
     <div class="ab-vinheta"></div>
-    <canvas class="ab-po" aria-hidden="true"></canvas>
     <div class="ab-centro">
       <div class="ab-marca">
       <svg class="ab-logo" viewBox="330 -276 630 548" role="img" aria-label="Impera Incorporações">

@@ -441,7 +441,6 @@ html.travado { overflow: hidden; }
 .ab-rolar:hover { color: var(--marfim); }
 .ab-rolar:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 4px; border-radius: 8px; }
 /* movimento contínuo da abertura (depois que a logo se forma) */
-.ab-po { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: calc(1 - var(--p) * 1.5); }
 .ab-marca { position: relative; display: grid; justify-items: center; }
 .viva .ab-marca { animation: ab-flutua 7s ease-in-out infinite; }
 @keyframes ab-flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }

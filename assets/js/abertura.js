@@ -32,7 +32,23 @@
     corpo.classList.toggle('em-abertura', !fim);
     if (p > 0.45) avisarEntrada();
   }
-  window.addEventListener('scroll', () => { if (!pedido) pedido = requestAnimationFrame(atualizar); }, { passive: true });
+  // se a rolagem parar no meio da transição, completa o movimento na direção em que o visitante ia
+  let ultimoY = window.scrollY, direcao = 1, parada = 0, auto = false;
+  function assentar() {
+    const y = window.scrollY, h = ab.offsetHeight;
+    if (auto || y <= 2 || y >= h - 2 || y > h) return;
+    auto = true;
+    window.scrollTo({ top: direcao > 0 ? h : 0, behavior: reduzir ? 'auto' : 'smooth' });
+    setTimeout(() => { auto = false; }, 900);
+  }
+  window.addEventListener('scroll', () => {
+    if (!pedido) pedido = requestAnimationFrame(atualizar);
+    const y = window.scrollY;
+    if (y !== ultimoY) direcao = y > ultimoY ? 1 : -1;
+    ultimoY = y;
+    clearTimeout(parada);
+    parada = setTimeout(assentar, 180);
+  }, { passive: true });
   window.addEventListener('resize', atualizar);
   atualizar();
   if (location.hash) avisarEntrada();

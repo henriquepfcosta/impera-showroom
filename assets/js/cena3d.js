@@ -569,7 +569,9 @@
       cam.alvo = cam.alvo.map((v, i) => lerp(v, desejado.alvo[i], k));
       cam.raio = lerp(cam.raio, desejado.raio, k); cam.alt = lerp(cam.alt, desejado.alt, k);
       const ang = 0.6 + (t / 60) * Math.PI * 2;
-      const olho = [cam.alvo[0] + Math.cos(ang) * cam.raio, cam.alvo[1] + cam.alt, cam.alvo[2] + Math.sin(ang) * cam.raio];
+      // telas estreitas (celular em pé) precisam de mais distância para mostrar o entorno
+      const f = Math.pow(Math.max(1, 1.45 / (canvas.width / canvas.height)), 0.85);
+      const olho = [cam.alvo[0] + Math.cos(ang) * cam.raio * f, cam.alvo[1] + cam.alt * f, cam.alvo[2] + Math.sin(ang) * cam.raio * f];
       const alvo = [cam.alvo[0], cam.alvo[1] + (lote ? 2 : 6), cam.alvo[2]];
       desenhar(olho, alvo, canvas.width, canvas.height, 0.5 + 0.5 * Math.sin(t * 3));
     }

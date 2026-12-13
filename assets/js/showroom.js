@@ -85,7 +85,7 @@
     const r = aerea.getBoundingClientRect();
     const w = Math.max(2, Math.round(r.width)), h = Math.max(2, Math.round(r.height));
     if (aerea.width !== w || aerea.height !== h) { aerea.width = w; aerea.height = h; }
-    const exp = $('.c-aerea').classList.contains('expandida');
+    const exp = janela.classList.contains('exp-aerea');
     const zoom = exp ? 1.05 : 1.35;
     const cw = canvas.width, ch = canvas.height;
     let sw = cw / zoom, sh = sw * (h / w);
@@ -130,7 +130,7 @@
   }
   requestAnimationFrame(laco);
   // gravação: o relógio da página é avançado de fora
-  window.ImperaShowroom = { quadro: (t) => renderEm(t), selecionar: (i) => { const l = planta?.lotes.filter((x) => x.status === 'disp')[i]; if (l) selecionarLote(l); } };
+  window.ImperaShowroom = { motor: () => motor, quadro: (t) => renderEm(t), selecionar: (i) => { const l = planta?.lotes.filter((x) => x.status === 'disp')[i]; if (l) selecionarLote(l); } };
 
   // relógio do sobrevoo
   const relogio = $('[data-relogio]');
@@ -202,55 +202,78 @@
     legenda.innerHTML = Object.entries(STATUS).map(([k, [rot, cls]]) => `<li><span class="amostra ${cls}"></span>${rot} <b>${P.contagem[k]}</b></li>`).join('');
     if (reduzir) svg.classList.remove('carregando');
     else setTimeout(() => requestAnimationFrame(() => svg.classList.remove('carregando')), 60);
-    svg.addEventListener('click', (e) => e.target._lote && selecionarLote(e.target._lote));
-    svg.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target._lote) { e.preventDefault(); selecionarLote(e.target._lote); } });
+    svg.addEventListener('click', (e) => e.target._lote && selecionarLote(e.target._lote, { focar: !celular.matches }));
+    svg.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target._lote) { e.preventDefault(); selecionarLote(e.target._lote, { focar: !celular.matches }); } });
   }
 
   /* ---------- lote selecionado ---------- */
   const loteTit = $('[data-lote-tit]'), loteSub = $('[data-lote-sub]'), loteWa = $('[data-lote-wa]');
-  const ctaLote = $('[data-cta-lote]'), alTit = $('[data-al-tit]'), alSub = $('[data-al-sub]');
+  const mlTit = $('[data-ml-tit]'), mlSub = $('[data-ml-sub]'), modalLote = $('.modal-lote');
+  const barraBtn = $('.barra-fixa [data-escolher]'), barraTxt = $('.barra-fixa [data-escolher-txt]'), barraWa = $('[data-barra-wa]');
+  const cAerea = $('.c-aerea');
+  let msgLote = '';
   function pilulaPadrao() {
-    palco.classList.remove('com-lote'); $('.c-aerea').classList.remove('com-lote');
+    palco.classList.remove('com-lote'); cAerea.classList.remove('com-casa');
+    modalLote.classList.remove('com-lote');
+    mlTit.textContent = 'Toque em um lote verde'; mlSub.textContent = 'Os lotes disponíveis estão em verde.';
+    msgLote = '';
+    $$('[data-escolher-txt]').forEach((el) => (el.textContent = planta ? 'Escolher meu lote' : 'Receber o material completo'));
     if (planta) {
-      rolar(loteTit, 'Escolha um lote'); rolar(loteSub, celular.matches ? 'na planta abaixo' : 'na planta ao lado', 60);
+      rolar(loteTit, 'Escolha um lote'); rolar(loteSub, celular.matches ? 'toque em Escolher meu lote' : 'na planta ao lado', 60);
       loteWa.href = wa(`Olá! Quero saber dos lotes disponíveis ${atual.em} ${atual.nome}.`);
     } else {
       rolar(loteTit, atual.curto); rolar(loteSub, atual.status, 60);
       loteWa.href = wa(`Olá! Tenho interesse ${atual.em} ${atual.nome}. Pode me enviar mais informações?`);
     }
+    barraWa.href = loteWa.href;
   }
-  function selecionarLote(l) {
+  function selecionarLote(l, opc = {}) {
     if (rectSel) rectSel.classList.remove('sel');
     loteSel = l; rectSel = l._rect; rectSel?.classList.add('sel');
-    motor?.focar(l);
-    janela.classList.remove('aberta'); alca.setAttribute('aria-expanded', 'false');
-    rolar(loteTit, `Quadra ${l.quadra}, lote ${l.num}`);
-    alTit.textContent = `Quadra ${l.quadra}, lote ${l.num}`;
-    alSub.textContent = l.status === 'vend' ? 'Vendido' : `${l.area} m², ${brl(l.preco)}${l.status === 'res' ? ', reservado' : ''}`;
-    $('.c-aerea').classList.add('com-lote');
+    const irAoMapa = opc.focar !== false;
+    if (irAoMapa) motor?.focar(l);
+    const titulo = `Quadra ${l.quadra}, lote ${l.num}`;
+    rolar(loteTit, titulo);
+    mlTit.textContent = titulo;
+    modalLote.classList.add('com-lote');
     if (l.status === 'vend') {
       rolar(loteSub, 'Vendido. Veja os disponíveis em verde', 60);
+      mlSub.textContent = 'Este lote já foi vendido. Os disponíveis estão em verde.';
+      modalLote.classList.remove('com-lote');
       loteWa.href = wa(`Olá! Vi que o lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome} foi vendido. Tem algum parecido disponível?`);
-      avisar(`Quadra ${l.quadra}, lote ${l.num} já foi vendido`);
-      palco.classList.remove('com-lote');
+      cAerea.classList.remove('com-casa');
+      if (irAoMapa) avisar(`${titulo} já foi vendido`);
       return;
     }
-    rolar(loteSub, `${l.area} m², ${brl(l.preco)}${l.status === 'res' ? ', reservado' : ''}`, 60);
-    loteWa.href = wa(l.status === 'res'
+    const sub = `${l.area} m², ${brl(l.preco)}${l.status === 'res' ? ', reservado' : ''}`;
+    rolar(loteSub, sub, 60);
+    mlSub.textContent = sub;
+    msgLote = l.status === 'res'
       ? `Olá! O lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome} está reservado. Pode me avisar se ele voltar a ficar disponível?`
-      : `Olá! Tenho interesse no lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome} (${l.area} m², ${brl(l.preco)}). Ele ainda está disponível?`);
-    ctaLote.href = loteWa.href;
-    ctaLote.lastChild.textContent = l.status === 'res' ? 'Avisar se o lote liberar' : 'Quero este lote';
+      : `Olá! Tenho interesse no lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome} (${l.area} m², ${brl(l.preco)}). Ele ainda está disponível?`;
+    loteWa.href = wa(msgLote);
+    $('[data-ml="wa"]').href = loteWa.href;
+    barraWa.href = loteWa.href;
+    barraTxt.textContent = l.status === 'res' ? 'Avisar se o lote liberar' : `Quero o lote ${l.num} da quadra ${l.quadra}`;
     palco.classList.add('com-lote');
+    cAerea.classList.add('com-casa');
     sim.valor = l.preco; sim.ref = `lote ${l.num} da quadra ${l.quadra} ${atual.de} ${atual.nome}`;
     calcular();
-    avisar(`Quadra ${l.quadra}, lote ${l.num} selecionado`);
+    if (!celular.matches && janela.classList.contains('oculta-sim')) ligarCartao('sim', true);
+    if (irAoMapa) avisar(`${titulo}: simulando a construção`);
   }
-  loteWa.addEventListener('click', (e) => {
+  loteWa.addEventListener('click', () => {
     const o = document.createElement('span'); o.className = 'onda';
     loteWa.appendChild(o); setTimeout(() => o.remove(), 900);
-    void e;
   });
+
+  /* tipo de casa simulada */
+  $$('.casa-tipo button').forEach((b) => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    $$('.casa-tipo button').forEach((x) => { const on = x === b; x.classList.toggle('ativo', on); x.setAttribute('aria-pressed', String(on)); });
+    motor?.casa(b.dataset.casa);
+    avisar(b.dataset.casa === 'sobrado' ? 'Construindo um sobrado' : 'Construindo uma casa térrea');
+  }));
 
   /* ---------- simulação ---------- */
   const sim = { valor: atual.valorRef, entrada: 20, prazo: 60, ref: '' };
@@ -350,51 +373,81 @@
   const visor = $('.visor');
   $('.gal-foto').addEventListener('click', () => { $('img', visor).src = galImg.src; visor.hidden = false; $('.visor-fechar', visor).focus(); });
   visor.addEventListener('click', (e) => { if (e.target === visor || e.target.closest('.visor-fechar')) visor.hidden = true; });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { visor.hidden = true; $('.c-aerea').classList.remove('expandida'); $('.c-planta').classList.remove('expandida'); } });
-
-  /* ---------- ampliar ---------- */
-  const cAerea = $('.c-aerea');
-  const alternarAerea = () => { if (celular.matches) return; cAerea.classList.toggle('expandida'); cAerea.setAttribute('aria-label', cAerea.classList.contains('expandida') ? 'Recolher a vista aérea' : 'Ampliar a vista aérea'); };
-  cAerea.addEventListener('click', alternarAerea);
-  cAerea.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternarAerea(); } });
-  $('[data-acao="ampliar-planta"]').addEventListener('click', () => $('.c-planta').classList.toggle('expandida'));
-
-  /* ---------- trilho ---------- */
-  $$('.trilho-btn').forEach((b) => b.addEventListener('click', () => {
-    $$('.trilho-btn').forEach((x) => x.classList.toggle('ativo', x === b));
-    const card = $(`[data-card="${b.dataset.alvo}"]`);
-    if (!card) return;
-    card.animate([{ boxShadow: '0 0 0 0 rgba(226,197,139,0)' }, { boxShadow: '0 0 0 3px rgba(226,197,139,.85)' }, { boxShadow: '0 0 0 0 rgba(226,197,139,0)' }], { duration: 1100, easing: EASE_OUT });
-    card.focus?.({ preventScroll: true });
-  }));
-
-  /* ---------- painel deslizante (celular) ---------- */
-  const alca = $('.folha-alca');
-  janela.dataset.painel = 'planta';
-  const abrirFolha = (abrir) => { janela.classList.toggle('aberta', abrir); alca.setAttribute('aria-expanded', String(abrir)); alca.setAttribute('aria-label', abrir ? 'Recolher o painel' : 'Expandir o painel'); };
-  let arr = null;
-  alca.addEventListener('pointerdown', (e) => { arr = { y: e.clientY, h: janela.getBoundingClientRect().height, moveu: false }; alca.setPointerCapture(e.pointerId); janela.classList.add('arrastando'); });
-  alca.addEventListener('pointermove', (e) => {
-    if (!arr) return;
-    const dy = e.clientY - arr.y;
-    if (Math.abs(dy) > 4) arr.moveu = true;
-    janela.style.height = `${Math.max(240, Math.min(innerHeight * 0.92, arr.h - dy))}px`;
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    visor.hidden = true;
+    if (document.body.classList.contains('planta-aberta')) fecharPlanta();
+    else expandir(null);
   });
-  const soltar = () => {
-    if (!arr) return;
-    const h = janela.getBoundingClientRect().height;
-    janela.classList.remove('arrastando'); janela.style.height = '';
-    if (arr.moveu) abrirFolha(h > arr.h + 40 || (h > innerHeight * 0.6 && h >= arr.h - 40));
-    else abrirFolha(!janela.classList.contains('aberta'));
-    arr = null;
-  };
-  alca.addEventListener('pointerup', soltar);
-  alca.addEventListener('pointercancel', soltar);
-  $$('.folha-aba').forEach((b) => b.addEventListener('click', () => {
-    $$('.folha-aba').forEach((x) => { const on = x === b; x.classList.toggle('ativa', on); x.setAttribute('aria-selected', String(on)); });
-    janela.dataset.painel = b.dataset.painel;
-    $('.folha-corpo').scrollTop = 0;
+
+  /* ---------- ampliar (computador) ---------- */
+  const vt = (fn) => (document.startViewTransition && !reduzir ? document.startViewTransition(fn) : fn());
+  function expandir(qual) {
+    const atualExp = janela.classList.contains('exp-aerea') ? 'aerea' : janela.classList.contains('exp-planta') ? 'planta' : null;
+    const novo = qual === atualExp ? null : qual;
+    if (novo === atualExp) return;
+    vt(() => {
+      janela.classList.toggle('exp-aerea', novo === 'aerea');
+      janela.classList.toggle('exp-planta', novo === 'planta');
+      cAerea.setAttribute('aria-label', novo === 'aerea' ? 'Recolher a vista aérea' : 'Ampliar a vista aérea');
+      $('[data-acao="planta"]').classList.toggle('ativo', novo === 'planta');
+    });
+  }
+  cAerea.addEventListener('click', (e) => { if (celular.matches || e.target.closest('.c-lote, .casa-tipo')) return; expandir('aerea'); });
+  cAerea.addEventListener('keydown', (e) => { if (e.target === cAerea && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); expandir('aerea'); } });
+  $('[data-acao="ampliar-planta"]').addEventListener('click', () => expandir('planta'));
+
+  /* ---------- menu lateral: ações e cartões liga/desliga ---------- */
+  function ligarCartao(nome, ligar) {
+    const b = $(`[data-chave="${nome}"]`), dica = $('.dica', b);
+    vt(() => {
+      janela.classList.toggle(`oculta-${nome}`, !ligar);
+      b.classList.toggle('ativo', ligar); b.setAttribute('aria-pressed', String(ligar));
+      dica.textContent = ligar ? dica.dataset.dicaOn : dica.dataset.dicaOff;
+    });
+  }
+  $$('[data-chave]').forEach((b) => b.addEventListener('click', () => ligarCartao(b.dataset.chave, !b.classList.contains('ativo'))));
+  $('[data-acao="geral"]').addEventListener('click', () => {
+    if (rectSel) rectSel.classList.remove('sel');
+    loteSel = null; rectSel = null;
+    motor?.focar(null); pilulaPadrao(); expandir(null);
+    sim.valor = atual.valorRef; sim.ref = ''; calcular();
+    avisar(`Visão geral ${atual.de} ${atual.nome}`);
+  });
+  $('[data-acao="planta"]').addEventListener('click', () => expandir('planta'));
+
+  /* ---------- celular: planta em tela cheia ---------- */
+  const ZOOMS = [560, 760, 1000, 1300];
+  let zoomI = 1;
+  function abrirPlanta() {
+    if (!planta) { window.open(wa(`Olá! Quero receber o material completo ${atual.de} ${atual.nome}.`), '_blank', 'noopener'); return; }
+    if (!celular.matches) { expandir('planta'); return; }
+    document.body.classList.add('planta-aberta');
+    $('.c-planta').style.setProperty('--zoom', `${ZOOMS[zoomI]}px`);
+    $('[data-fechar-planta]').focus();
+  }
+  function fecharPlanta() { document.body.classList.remove('planta-aberta'); }
+  $$('[data-escolher]').forEach((b) => b.addEventListener('click', () => {
+    if (b.closest('.barra-fixa') && msgLote) { window.open(wa(msgLote), '_blank', 'noopener'); return; }
+    abrirPlanta();
   }));
+  $('[data-fechar-planta]').addEventListener('click', fecharPlanta);
+  // a barra fixa só aparece quando o botão da página sai da tela
+  new IntersectionObserver(([e]) => document.body.classList.toggle('escolher-visivel', e.isIntersecting)).observe($('.janela .btn-escolher'));
+  $$('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+    zoomI = Math.max(0, Math.min(ZOOMS.length - 1, zoomI + Number(b.dataset.zoom)));
+    $('.c-planta').style.setProperty('--zoom', `${ZOOMS[zoomI]}px`);
+  }));
+  $('[data-ml="mapa"]').addEventListener('click', () => {
+    fecharPlanta();
+    window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' });
+    if (loteSel) { motor?.focar(loteSel); avisar(`Quadra ${loteSel.quadra}, lote ${loteSel.num}: simulando a construção`); }
+  });
+  $('[data-ml="sim"]').addEventListener('click', () => {
+    fecharPlanta();
+    if (loteSel) motor?.focar(loteSel);
+    $('.c-sim').scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'center' });
+  });
 
   /* ---------- abas ---------- */
   const abas = $$('.aba'), ind = $('.abas-ind');
@@ -413,7 +466,7 @@
     atual = emps.find((e) => e.slug === slug);
     abas.forEach((a) => { const on = a.dataset.aba === slug; a.classList.toggle('ativa', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
     moverInd();
-    $('.c-aerea').classList.remove('expandida'); $('.c-planta').classList.remove('expandida');
+    janela.classList.remove('exp-aerea', 'exp-planta'); fecharPlanta();
     // cortina na vista aérea
     const cort = document.createElement('div'); cort.className = 'cortina'; cAerea.appendChild(cort);
     const fim = () => {

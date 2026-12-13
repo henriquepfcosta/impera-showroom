@@ -106,111 +106,126 @@ function showroom(p, raiz, h1) {
     <a class="btn-vidro glass sr-wa" href="${wa(MSG_GERAL)}" target="_blank" rel="noopener">${I.wa}<span>Falar com um consultor</span></a>
   </div>
 
-  <nav class="trilho glass" aria-label="Atalhos do showroom">
+  <nav class="trilho glass" aria-label="Controles do showroom">
+    <button type="button" class="trilho-btn" data-acao="geral" aria-label="Ver o empreendimento inteiro">${I.geral}<span class="dica glass">Visão geral</span></button>
+    <button type="button" class="trilho-btn" data-acao="planta" aria-label="Planta em tela cheia">${I.planta}<span class="dica glass">Planta em tela cheia</span></button>
+    <span class="trilho-sep" aria-hidden="true"></span>
     ${[
-      ['geral', 'Visão geral', 'aerea'],
-      ['planta', 'Planta', 'planta'],
-      ['calc', 'Simulação', 'sim'],
-      ['pin', 'Localização', 'local'],
-      ['galeria', 'Galeria', 'galeria'],
+      ['calc', 'Simulação', 'sim', true],
+      ['pin', 'Localização', 'local', false],
+      ['galeria', 'Galeria', 'galeria', false],
     ]
-      .map(([ic, nome, alvo], i) => `<button type="button" class="trilho-btn${i === 1 ? ' ativo' : ''}" data-alvo="${alvo}" aria-label="${nome}">${I[ic]}<span class="dica glass">${nome}</span></button>`)
+      .map(([ic, nome, alvo, on]) => `<button type="button" class="trilho-btn trilho-chave${on ? ' ativo' : ''}" data-chave="${alvo}" aria-pressed="${on}" aria-label="${nome}">${I[ic]}<span class="dica glass" data-dica-on="Ocultar ${nome.toLowerCase()}" data-dica-off="Mostrar ${nome.toLowerCase()}">${on ? 'Ocultar' : 'Mostrar'} ${nome.toLowerCase()}</span></button>`)
       .join('\n    ')}
   </nav>
 
   <div class="sr-ui">
-    <section class="janela glass" aria-labelledby="sr-h1">
+    <section class="janela glass oculta-local oculta-galeria" aria-labelledby="sr-h1">
       <h1 id="sr-h1" class="vh">${esc(h1)}</h1>
-      <button type="button" class="folha-alca" aria-label="Expandir o painel" aria-expanded="false"><span></span></button>
-
-      <div class="card c-aerea" data-card="aerea" role="button" tabindex="0" aria-label="Ampliar a vista aérea">
-        <canvas class="aerea-canvas"></canvas>
-        <div class="aerea-grad"></div>
-        <span class="chip glass chip-vivo"><i class="ponto"></i>Vista aérea 3D</span>
-        <span class="aerea-relogio">Sobrevoo · <time data-relogio>00:00:00</time></span>
-        <div class="aerea-nome"><strong data-t="curto" class="rola">${esc(p.curto)}</strong><span data-t="tipo" class="rola">${esc(p.tipo)}</span></div>
-        <span class="selo-ilustr">Representação ilustrativa</span>
-        <div class="aerea-lote glass" aria-hidden="true"><strong data-al-tit></strong><span data-al-sub></span></div>
-      </div>
-
-      <div class="card c-lote" data-card="lote">
-        <span class="lote-ico">${I.lote}</span>
-        <div class="lote-txt"><strong class="rola" data-lote-tit>Escolha um lote</strong><span class="rola" data-lote-sub>na planta ao lado</span></div>
-        <a class="btn-redondo btn-wa-ouro" data-lote-wa href="${wa(MSG_GERAL)}" target="_blank" rel="noopener" aria-label="Falar sobre este lote no WhatsApp">${I.wa}</a>
-      </div>
-
-      <div class="folha-abas" role="tablist" aria-label="Seções do painel">
-        ${[['planta', 'Planta'], ['sim', 'Simulação'], ['local', 'Localização'], ['galeria', 'Galeria']].map(([k, n], i) => `<button type="button" role="tab" class="folha-aba${i === 0 ? ' ativa' : ''}" data-painel="${k}" aria-selected="${i === 0}">${n}</button>`).join('')}
-      </div>
-      <div class="folha-corpo">
-      <div class="card c-planta" data-card="planta">
-        <div class="card-cab">
-          <div>
-            <h2 class="card-tit rola" data-t="tituloPlanta">${temPlanta ? `Planta ${p.de} ${esc(p.curto)}` : esc(p.curto)}</h2>
-            <ul class="legenda" aria-label="Legenda"></ul>
+      <div class="col-esq">
+        <div class="card c-aerea" data-card="aerea" role="button" tabindex="0" aria-label="Ampliar a vista aérea">
+          <canvas class="aerea-canvas"></canvas>
+          <div class="aerea-grad"></div>
+          <span class="chip glass chip-vivo"><i class="ponto"></i>Vista aérea 3D</span>
+          <span class="aerea-relogio">Sobrevoo · <time data-relogio>00:00:00</time></span>
+          <span class="selo-ilustr">Representação ilustrativa</span>
+          <div class="casa-tipo glass" role="group" aria-label="Casa simulada no lote">
+            <button type="button" class="ativo" data-casa="terrea" aria-pressed="true">Casa térrea</button><button type="button" data-casa="sobrado" aria-pressed="false">Sobrado</button>
           </div>
-          <button type="button" class="btn-redondo btn-girar" data-acao="ampliar-planta" aria-label="Ampliar a planta">${I.exp}</button>
+          <div class="aerea-nome"><strong data-t="curto" class="rola">${esc(p.curto)}</strong><span data-t="tipo" class="rola">${esc(p.tipo)}</span></div>
+          <div class="c-lote glass" data-card="lote">
+            <span class="lote-ico">${I.lote}</span>
+            <div class="lote-txt"><strong class="rola" data-lote-tit>Escolha um lote</strong><span class="rola" data-lote-sub>na planta ao lado</span></div>
+            <a class="btn-redondo btn-wa-ouro" data-lote-wa href="${wa(MSG_GERAL)}" target="_blank" rel="noopener" aria-label="Falar sobre este lote no WhatsApp">${I.wa}</a>
+          </div>
         </div>
-        <div class="planta-area">
-          <div class="planta-svg"></div>
-          <div class="apresenta" hidden>
-            <div class="apresenta-foto"><img alt="" loading="lazy"></div>
-            <div class="apresenta-txt">
-              <p class="apresenta-status"></p>
-              <p class="apresenta-resumo"></p>
-              <ul class="apresenta-dif"></ul>
-              <a class="btn btn-ouro btn-p apresenta-cta" target="_blank" rel="noopener" href="#">${I.wa}Receber o material completo</a>
+        <button type="button" class="btn btn-ouro btn-escolher" data-escolher>${I.planta}<span data-escolher-txt>${temPlanta ? 'Escolher meu lote' : 'Receber o material completo'}</span></button>
+        <div class="linha-inf">
+          <div class="card c-local" data-card="local">
+            <svg class="local-mapa" viewBox="0 0 240 110" aria-hidden="true">
+              <g class="ruas"><path d="M-10 78 C 40 70, 80 40, 130 46 S 210 70, 250 30"/><path d="M60 -10 C 70 30, 90 70, 84 120"/><path d="M150 -10 C 140 30, 170 60, 160 120"/><path d="M-10 30 C 50 26, 120 20, 250 12" class="fina"/><path d="M0 100 C 60 96, 160 104, 250 92" class="fina"/></g>
+              <g class="pino"><circle cx="124" cy="46" r="14" class="pulso"/><circle cx="124" cy="46" r="5"/></g>
+            </svg>
+            <div class="local-cab"><h2 class="card-tit-p">Localização</h2><span class="rola" data-t="local">${esc(p.local)}</span></div>
+            <ul class="distancias"${rv(p, 'distancias')}>${p.distancias.map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join('')}</ul>
+            <a class="link-ouro local-link" data-mapa target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(`${p.nome} ${p.local}`)}">Abrir no mapa ${I.mapa}</a>
+          </div>
+          <div class="pilha-sim">
+            <div class="card c-sim" data-card="sim">
+              <div class="sim-topo"><span class="sim-ico">${I.calc}</span><span class="sim-rot" data-revisar>Simulação ilustrativa</span></div>
+              <div class="sim-corpo">
+                <div class="sim-entrada" role="group" aria-label="Entrada">
+                  <span>Entrada</span>
+                  ${[10, 20, 30].map((v) => `<button type="button" class="chip-ent${v === 20 ? ' ativo' : ''}" data-entrada="${v}">${v}%</button>`).join('')}
+                </div>
+                <p class="sim-parcela" aria-live="polite"><span data-sim="n">60×</span> <strong data-sim="parcela">R$ 0</strong></p>
+                <p class="sim-linha"><span>Valor <b data-sim="valor">R$ 0</b></span><span>Total <b data-sim="total">R$ 0</b></span></p>
+              </div>
+              <a class="btn-escuro" data-sim="wa" href="#" target="_blank" rel="noopener">${I.wa}Enviar simulação</a>
+              <p class="sim-nota" data-revisar>Simulação ilustrativa, taxa de 0,9% a.m.</p>
+            </div>
+            <div class="card c-prazo" data-card="prazo">
+              <div class="prazo-trilho" role="slider" tabindex="0" aria-label="Prazo em meses" aria-valuemin="12" aria-valuemax="120" aria-valuenow="60" aria-valuetext="60 meses">
+                <div class="prazo-fill"><span class="prazo-ico">${I.cal}</span></div>
+                <span class="prazo-txt"><b data-prazo>60</b> meses</span>
+              </div>
             </div>
           </div>
         </div>
-        <p class="planta-arraste">Arraste para o lado para ver a planta inteira.</p>
       </div>
-
-      <div class="card c-local" data-card="local">
-        <svg class="local-mapa" viewBox="0 0 240 110" aria-hidden="true">
-          <g class="ruas"><path d="M-10 78 C 40 70, 80 40, 130 46 S 210 70, 250 30"/><path d="M60 -10 C 70 30, 90 70, 84 120"/><path d="M150 -10 C 140 30, 170 60, 160 120"/><path d="M-10 30 C 50 26, 120 20, 250 12" class="fina"/><path d="M0 100 C 60 96, 160 104, 250 92" class="fina"/></g>
-          <g class="pino"><circle cx="124" cy="46" r="14" class="pulso"/><circle cx="124" cy="46" r="5"/></g>
-        </svg>
-        <div class="local-cab"><h2 class="card-tit-p">Localização</h2><span class="rola" data-t="local">${esc(p.local)}</span></div>
-        <ul class="distancias"${rv(p, 'distancias')}>${p.distancias.map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join('')}</ul>
-        <a class="link-ouro local-link" data-mapa target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(`${p.nome} ${p.local}`)}">Abrir no mapa ${I.mapa}</a>
-      </div>
-
-      <div class="card c-sim" data-card="sim">
-        <div class="sim-topo"><span class="sim-ico">${I.calc}</span><span class="sim-rot" data-revisar>Simulação ilustrativa</span></div>
-        <div class="sim-entrada" role="group" aria-label="Entrada">
-          <span>Entrada</span>
-          ${[10, 20, 30].map((v) => `<button type="button" class="chip-ent${v === 20 ? ' ativo' : ''}" data-entrada="${v}">${v}%</button>`).join('')}
+      <div class="col-dir">
+        <div class="card c-planta" data-card="planta" role="region" aria-labelledby="tit-planta">
+          <div class="card-cab">
+            <div>
+              <h2 id="tit-planta" class="card-tit rola" data-t="tituloPlanta">${temPlanta ? `Planta ${p.de} ${esc(p.curto)}` : esc(p.curto)}</h2>
+              <ul class="legenda" aria-label="Legenda"></ul>
+            </div>
+            <button type="button" class="btn-redondo btn-girar" data-acao="ampliar-planta" aria-label="Ampliar a planta">${I.exp}</button>
+            <button type="button" class="btn-redondo modal-fechar" data-fechar-planta aria-label="Fechar a planta">×</button>
+          </div>
+          <div class="planta-area">
+            <div class="planta-svg"></div>
+            <div class="apresenta" hidden>
+              <div class="apresenta-foto"><img alt="" loading="lazy"></div>
+              <div class="apresenta-txt">
+                <p class="apresenta-status"></p>
+                <p class="apresenta-resumo"></p>
+                <ul class="apresenta-dif"></ul>
+                <a class="btn btn-ouro btn-p apresenta-cta" target="_blank" rel="noopener" href="#">${I.wa}Receber o material completo</a>
+              </div>
+            </div>
+          </div>
+          <div class="zoom-ctrl"><button type="button" class="btn-redondo" data-zoom="-1" aria-label="Diminuir a planta">−</button><button type="button" class="btn-redondo" data-zoom="1" aria-label="Aumentar a planta">+</button></div>
+          <div class="modal-lote" aria-live="polite">
+            <p class="ml-tit" data-ml-tit>Toque em um lote verde</p>
+            <p class="ml-sub" data-ml-sub>Os lotes disponíveis estão em verde.</p>
+            <div class="ml-acoes">
+              <button type="button" class="btn btn-ouro btn-p" data-ml="mapa">Ver no mapa</button>
+              <button type="button" class="btn btn-contorno btn-p" data-ml="sim">Simular</button>
+              <a class="btn btn-contorno btn-p" data-ml="wa" target="_blank" rel="noopener" href="${wa(MSG_GERAL)}">${I.wa}Quero este lote</a>
+            </div>
+          </div>
         </div>
-        <p class="sim-parcela" aria-live="polite"><span data-sim="n">60×</span> <strong data-sim="parcela">R$ 0</strong></p>
-        <p class="sim-linha"><span>Valor <b data-sim="valor">R$ 0</b></span><span>Total <b data-sim="total">R$ 0</b></span></p>
-        <a class="btn-escuro" data-sim="wa" href="#" target="_blank" rel="noopener">${I.wa}Enviar simulação</a>
-        <p class="sim-nota" data-revisar>Simulação ilustrativa, taxa de 0,9% a.m.</p>
-      </div>
-
-      <div class="card c-prazo" data-card="prazo">
-        <div class="prazo-trilho" role="slider" tabindex="0" aria-label="Prazo em meses" aria-valuemin="12" aria-valuemax="120" aria-valuenow="60" aria-valuetext="60 meses">
-          <div class="prazo-fill"><span class="prazo-ico">${I.cal}</span></div>
-          <span class="prazo-txt"><b data-prazo>60</b> meses</span>
-        </div>
-      </div>
-
-      <div class="card c-galeria" data-card="galeria">
-        <button type="button" class="gal-foto" aria-label="Ver imagem ampliada"><img alt="" data-gal-img><span class="gal-cortina"></span></button>
-        <div class="gal-info">
-          <div class="gal-topo"><span class="chip glass">${I.galeria}Galeria</span><span class="gal-cont" data-gal-cont>1 / 4</span></div>
-          <div><p class="gal-leg rola" data-gal-leg>Vista aérea</p><p class="gal-tipo rola" data-gal-tipo>Representação ilustrativa</p></div>
-          <div class="gal-barra"><span></span></div>
-          <div class="gal-ctrl">
-            <button type="button" class="btn-sem" data-gal="ant" aria-label="Imagem anterior">${I.ant}</button>
-            <button type="button" class="btn-redondo btn-marfim" data-gal="play" aria-label="Pausar a apresentação">${I.pausa}${I.play}</button>
-            <button type="button" class="btn-sem" data-gal="prox" aria-label="Próxima imagem">${I.prox}</button>
+        <div class="card c-galeria" data-card="galeria">
+          <button type="button" class="gal-foto" aria-label="Ver imagem ampliada"><img alt="" data-gal-img><span class="gal-cortina"></span></button>
+          <div class="gal-info">
+            <div class="gal-topo"><span class="chip glass">${I.galeria}Galeria</span><span class="gal-cont" data-gal-cont>1 / 4</span></div>
+            <div><p class="gal-leg rola" data-gal-leg>Vista aérea</p><p class="gal-tipo rola" data-gal-tipo>Representação ilustrativa</p></div>
+            <div class="gal-barra"><span></span></div>
+            <div class="gal-ctrl">
+              <button type="button" class="btn-sem" data-gal="ant" aria-label="Imagem anterior">${I.ant}</button>
+              <button type="button" class="btn-redondo btn-marfim" data-gal="play" aria-label="Pausar a apresentação">${I.pausa}${I.play}</button>
+              <button type="button" class="btn-sem" data-gal="prox" aria-label="Próxima imagem">${I.prox}</button>
+            </div>
           </div>
         </div>
       </div>
-      </div>
-      <a class="cta-lote btn btn-ouro" data-cta-lote href="${wa(MSG_GERAL)}" target="_blank" rel="noopener">${I.wa}Quero este lote</a>
     </section>
+  </div>
+
+  <div class="barra-fixa">
+    <button type="button" class="btn btn-ouro" data-escolher><span data-escolher-txt>${temPlanta ? 'Escolher meu lote' : 'Receber o material completo'}</span></button>
+    <a class="btn-redondo btn-wa-ouro" data-barra-wa href="${wa(MSG_GERAL)}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">${I.wa}</a>
   </div>
 
   <div class="aviso glass" role="status" aria-live="polite"><span class="aviso-ok">${I.ok}</span><span data-aviso></span></div>

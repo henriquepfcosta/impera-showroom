@@ -103,8 +103,8 @@
   /* ---------- shaders ---------- */
   const VS = `#version 300 es
   layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; layout(location=3) in float aE;
-  uniform mat4 uVP, uLVP; out vec3 vW, vN, vC; out float vE; out vec4 vL;
-  void main(){ vW=aP; vN=aN; vC=aC; vE=aE; vL=uLVP*vec4(aP,1.); gl_Position=uVP*vec4(aP,1.); }`;
+  uniform mat4 uVP, uLVP; uniform float uEsc, uBaseY, uDesl; out vec3 vW, vN, vC; out float vE; out vec4 vL;
+  void main(){ vec3 p=aP; p.y=uBaseY+(p.y-uBaseY)*uEsc+uDesl; vW=p; vN=aN; vC=aC; vE=aE; vL=uLVP*vec4(p,1.); gl_Position=uVP*vec4(p,1.); }`;
   const COMUM = `
   uniform vec3 uSol, uSolCor, uCam, uCeu, uChao, uNevA, uNevB; uniform float uNev;
   vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
@@ -294,7 +294,7 @@
           const yl = y0 + 0.22, ins = 0.35;
           const cor = varia(l.status === 'disp' ? C.loteDisp : l.status === 'res' ? C.loteRes : C.loteVend, rnd, 0.1);
           g.caixa(lx0 + ins, yl, lz0 + ins, lx1 - ins, yl + 0.18, lz1 - ins, cor, cor);
-          lotesMundo[l.id] = { x0: lx0 + ins, z0: lz0 + ins, x1: lx1 - ins, z1: lz1 - ins, y: yl + 0.18 };
+          lotesMundo[l.id] = { x0: lx0 + ins, z0: lz0 + ins, x1: lx1 - ins, z1: lz1 - ins, y: yl + 0.18, frente: l.frente };
           if (l.status === 'vend') casa(g, lx0, lz0, lx1, lz1, yl + 0.18, l.frente === 'cima' ? -1 : 1, l.casa, rnd);
           else if (l.status === 'res') {
             // estacas de demarcação
@@ -432,6 +432,60 @@
     g.arvore(cx + (rnd() - 0.5) * w * 0.5, y, frente < 0 ? z1 - 4 : z0 + 4, 0.8, rnd);
   }
 
+  /* ---------- casa simulada no lote escolhido (em fases de obra) ---------- */
+  function montarCasa(L, tipo) {
+    const w = L.x1 - L.x0, D = L.z1 - L.z0, fz = L.frente === 'cima' ? -1 : 1, zf = fz < 0 ? L.z0 : L.z1;
+    const Z = (v) => zf - fz * v;
+    const cx = (u0, u1, v0, v1, h0, h1, g, cor, topo = cor, e = 0) => {
+      const za = Z(v0), zb = Z(v1);
+      g.caixa(L.x0 + u0, L.y + h0, Math.min(za, zb), L.x0 + u1, L.y + h1, Math.max(za, zb), cor, topo, e);
+    };
+    const face = (u0, u1, v, h0, h1, g, cor, e) => {
+      const z = Z(v) + fz * 0.03;
+      const a = [L.x0 + u0, L.y + h0, z], b = [L.x0 + u1, L.y + h0, z], c = [L.x0 + u1, L.y + h1, z], d = [L.x0 + u0, L.y + h1, z];
+      if (fz < 0) g.quad(a, b, c, d, cor, e); else g.quad(b, a, d, c, cor, e);
+    };
+    const rnd = window.Impera.prng(Math.round(L.x0 * 13 + L.z0 * 7));
+    const r = 4.5, sob = tipo === 'sobrado', prof = sob ? 10 : 12;
+    const terra = new Geo(), base = new Geo(), paredes = new Geo(), telhado = new Geo(), jardim = new Geo();
+    const branco = lin('#f4f0e8'), pedra = lin('#8f8a82'), madeira = lin('#6b4a30'), brilho = lin('#f2c98a'), cinza = lin('#4c4844');
+    cx(0.1, w - 0.1, 0.1, D - 0.1, -0.02, 0.06, terra, lin('#8a6a48'));
+    cx(0.7, w - 0.7, r - 0.3, r + prof + 0.3, 0, 0.35, base, lin('#cfc9bd'));
+    if (!sob) {
+      cx(0.9, w * 0.68, r + 0.4, r + prof, 0.35, 3.5, paredes, branco);
+      cx(w * 0.68, w - 0.9, r + 2, r + 8, 0.35, 3.0, paredes, pedra);
+      face(1.5, w * 0.62, r + 0.4, 0.6, 3.0, paredes, brilho, 0.55);
+      face(w * 0.7, w - 1.2, r + 2, 0.35, 2.6, paredes, madeira, 0);
+      const hh = 3.5, a = [L.x0 + 0.3, L.y + hh, Z(r - 0.2)], b = [L.x0 + w * 0.68 + 0.6, L.y + hh, Z(r - 0.2)], c = [L.x0 + w * 0.68 + 0.6, L.y + hh, Z(r + prof + 0.6)], d = [L.x0 + 0.3, L.y + hh, Z(r + prof + 0.6)];
+      const mx = L.x0 + (0.3 + w * 0.68 + 0.6) / 2, t1 = [mx, L.y + hh + 2.3, Z(r + prof * 0.35)], t2 = [mx, L.y + hh + 2.3, Z(r + prof * 0.7)];
+      const tel = lin('#8a4b34');
+      const tri = (p, q, s2) => (fz < 0 ? telhado.tri(p, q, s2, tel) : telhado.tri(p, s2, q, tel));
+      tri(a, t1, b); tri(b, t1, t2); tri(b, t2, c); tri(c, t2, d); tri(d, t2, t1); tri(d, t1, a);
+      cx(w * 0.66, w - 0.6, r + 1.7, r + 8.3, 3.0, 3.25, telhado, cinza);
+    } else {
+      cx(0.9, w - 0.9, r, r + prof, 0.35, 3.3, paredes, branco);
+      cx(0.9, w * 0.72, r + 1.6, r + prof, 3.5, 6.4, paredes, lin('#e8dccb'));
+      face(1.4, w * 0.55, r, 0.6, 3.0, paredes, brilho, 0.55);
+      face(w * 0.6, w - 1.2, r, 0.35, 3.0, paredes, madeira, 0);
+      face(1.4, w * 0.66, r + 1.6, 3.9, 5.9, paredes, brilho, 0.45);
+      cx(0.6, w - 0.6, r - 0.4, r + prof + 0.3, 3.3, 3.5, telhado, cinza);
+      cx(0.5, w * 0.72 + 0.4, r + 1.1, r + prof + 0.4, 6.4, 6.75, telhado, cinza);
+    }
+    cx(0.2, w - 0.2, 0.2, r - 0.4, 0.06, 0.14, jardim, lin('#6f9a4a'));
+    cx(w * 0.7, w * 0.86, 0.15, r - 0.3, 0.14, 0.2, jardim, lin('#d8d2c4'));
+    cx(0.3, w - 0.3, r + prof + 0.8, D - 0.3, 0.06, 0.14, jardim, lin('#6f9a4a'));
+    if (sob) cx(w * 0.22, w * 0.78, r + prof + 2, r + prof + 6, 0.14, 0.22, jardim, C.piscina, C.piscina, 2);
+    for (const [u, v, s] of [[w * 0.22, r * 0.5, 0.7], [w * 0.5, D - 4, 0.9], [w * 0.15, D - 9, 0.75]]) jardim.arvore(L.x0 + u, L.y + 0.1, Z(v), s, rnd);
+    return [
+      { g: terra, a: 0, b: 0.35, modo: 'esc' },
+      { g: base, a: 0.25, b: 0.7, modo: 'esc' },
+      { g: paredes, a: 0.6, b: 1.9, modo: 'esc' },
+      { g: telhado, a: 1.8, b: 2.5, modo: 'cai' },
+      { g: jardim, a: 2.4, b: 3.1, modo: 'esc' },
+    ];
+  }
+  const quique = (x) => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
+
   /* ---------- motor ---------- */
   function iniciar(canvas) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
@@ -439,7 +493,8 @@
     const pMesh = programa(gl, VS, FS), pSombra = programa(gl, VS_SOMBRA, FS_SOMBRA), pCeu = programa(gl, VS_CEU, FS_CEU), pBrilho = programa(gl, VS_BRILHO, FS_BRILHO);
     const vao = gl.createVertexArray(), vbo = gl.createBuffer();
     const vaoB = gl.createVertexArray(), vboB = gl.createBuffer();
-    for (const [va, vb] of [[vao, vbo], [vaoB, vboB]]) {
+    const vaoC = gl.createVertexArray(), vboC = gl.createBuffer();
+    for (const [va, vb] of [[vao, vbo], [vaoB, vboB], [vaoC, vboC]]) {
       gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
       const st = 40;
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, st, 0);
@@ -472,7 +527,17 @@
     let n = 0, mundo = null, LVP = null;
     const cam = { ang: 0.6, alvo: [0, 0, 0], raio: 250, alt: 105 };
     const desejado = { alvo: [0, 0, 0], raio: 250, alt: 105 };
-    let lote = null, ultimoT = 0;
+    let lote = null, ultimoT = 0, loteAtual = null, obra = null, tipoCasa = 'terrea';
+    function construir() {
+      if (!loteAtual || !mundo || loteAtual.status === 'vend' || !mundo.lotesMundo[loteAtual.id]) { obra = null; return; }
+      const fases = montarCasa(mundo.lotesMundo[loteAtual.id], tipoCasa);
+      let total = 0; const partes = fases.map((f) => { const d = f.g.dados; const o = { ...f, ini: total / 10, n: d.length / 10, d }; total += d.length; return o; });
+      const tudo = new Float32Array(total); let off = 0;
+      for (const f of partes) { tudo.set(f.d, off); off += f.d.length; delete f.d; delete f.g; }
+      gl.bindBuffer(gl.ARRAY_BUFFER, vboC); gl.bufferData(gl.ARRAY_BUFFER, tudo, gl.DYNAMIC_DRAW);
+      obra = { fases: partes, t0: null, baseY: mundo.lotesMundo[loteAtual.id].y };
+    }
+    function casa(tipo) { tipoCasa = tipo; construir(); }
 
     function carregar(cfg) {
       mundo = montarMundo(cfg);
@@ -499,6 +564,8 @@
 
     function focar(l) {
       lote = l && mundo?.lotesMundo[l.id] ? mundo.lotesMundo[l.id] : null;
+      loteAtual = lote ? l : null;
+      construir();
       if (lote) {
         const cx = (lote.x0 + lote.x1) / 2, cz = (lote.z0 + lote.z1) / 2;
         Object.assign(desejado, { alvo: [cx, lote.y, cz], raio: 62, alt: 38 });
@@ -514,7 +581,7 @@
           g.v([ax, y, az], [0, 1, 0], [1, 0.8, 0.45], 0.16); g.v([bx, y + h, bz], [0, 1, 0], [1, 0.8, 0.45], 0); g.v([ax, y + h, az], [0, 1, 0], [1, 0.8, 0.45], 0);
         }
         // marcador dourado
-        const my = y + 16, r = 2.2, top = [cx, my + r * 1.6, cz], bot = [cx, my - r * 1.6, cz];
+        const my = y + 11, r = 1.8, top = [cx, my + r * 1.6, cz], bot = [cx, my - r * 1.6, cz];
         const ring = [[cx + r, my, cz], [cx, my, cz + r], [cx - r, my, cz], [cx, my, cz - r]];
         for (let i = 0; i < 4; i++) { g.tri(top, ring[(i + 1) % 4], ring[i], [1, 0.82, 0.48], 0.95); g.tri(bot, ring[i], ring[(i + 1) % 4], [0.85, 0.6, 0.3], 0.95); }
         gl.bindBuffer(gl.ARRAY_BUFFER, vboB); gl.bufferData(gl.ARRAY_BUFFER, g.dados, gl.DYNAMIC_DRAW);
@@ -530,7 +597,7 @@
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     }
 
-    function desenhar(olho, alvo, w, h, pulso) {
+    function desenhar(olho, alvo, w, h, pulso, tObra = 99) {
       gl.viewport(0, 0, w, h);
       gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       const proj = M.persp((42 * Math.PI) / 180, w / h, 1.5, 4200);
@@ -549,7 +616,21 @@
       gl.useProgram(pMesh.p); comum(pMesh.u);
       gl.uniformMatrix4fv(pMesh.u.uVP, false, VP); gl.uniformMatrix4fv(pMesh.u.uLVP, false, LVP);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texSM); gl.uniform1i(pMesh.u.uSM, 0);
+      gl.uniform1f(pMesh.u.uEsc, 1); gl.uniform1f(pMesh.u.uBaseY, 0); gl.uniform1f(pMesh.u.uDesl, 0);
       gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, n);
+      // casa em obra
+      if (obra) {
+        gl.bindVertexArray(vaoC);
+        gl.uniform1f(pMesh.u.uBaseY, obra.baseY);
+        for (const f of obra.fases) {
+          const p = Math.min(1, Math.max(0, (tObra - f.a) / (f.b - f.a)));
+          if (p <= 0) continue;
+          gl.uniform1f(pMesh.u.uEsc, f.modo === 'esc' ? 1 - Math.pow(1 - p, 3) : 1);
+          gl.uniform1f(pMesh.u.uDesl, f.modo === 'cai' ? (1 - quique(p)) * 9 : 0);
+          gl.drawArrays(gl.TRIANGLES, f.ini, f.n);
+        }
+        gl.uniform1f(pMesh.u.uEsc, 1); gl.uniform1f(pMesh.u.uBaseY, 0); gl.uniform1f(pMesh.u.uDesl, 0);
+      }
       // destaque do lote
       if (lote && lote.n) {
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false);
@@ -573,7 +654,8 @@
       const f = Math.pow(Math.max(1, 1.45 / (canvas.width / canvas.height)), 0.85);
       const olho = [cam.alvo[0] + Math.cos(ang) * cam.raio * f, cam.alvo[1] + cam.alt * f, cam.alvo[2] + Math.sin(ang) * cam.raio * f];
       const alvo = [cam.alvo[0], cam.alvo[1] + (lote ? 2 : 6), cam.alvo[2]];
-      desenhar(olho, alvo, canvas.width, canvas.height, 0.5 + 0.5 * Math.sin(t * 3));
+      if (obra && obra.t0 === null) obra.t0 = t;
+      desenhar(olho, alvo, canvas.width, canvas.height, 0.5 + 0.5 * Math.sin(t * 3), obra ? t - obra.t0 : 99);
     }
 
     // vistas para a galeria
@@ -597,7 +679,7 @@
       return url;
     }
 
-    return { carregar, focar, quadro, capturar, tamanho, gl };
+    return { carregar, focar, casa, quadro, capturar, tamanho, gl, estado: () => ({ obra: !!obra, t0: obra?.t0, lote: loteAtual?.id }) };
   }
 
   window.Cena3D = { iniciar };

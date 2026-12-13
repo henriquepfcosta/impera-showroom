@@ -18,8 +18,8 @@
 <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../assets/fonts/Cardo-Regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="../../assets/fonts/DMSans.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="../../assets/css/estilo.css?v=mxm5m7i1">
-<link rel="stylesheet" href="../../assets/css/showroom.css?v=mxm5m7i1">
+<link rel="stylesheet" href="../../assets/css/estilo.css?v=mxm6ghcm">
+<link rel="stylesheet" href="../../assets/css/showroom.css?v=mxm6ghcm">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Place","name":"Chalé","description":"Projeto de chalés para descanso e renda com locação de temporada.","image":"https://imperaincorporacoes.com.br/wp-content/uploads/elementor/thumbs/FOTO-ru6jo1p68bvv36bgjgk54v70tcerbyfip2c65vte68.png","address":{"@type":"PostalAddress","addressLocality":"Muriaé","addressRegion":"MG","addressCountry":"BR"}}</script>
 </head>
 <body class="pg-showroom">
@@ -56,107 +56,122 @@
     <a class="btn-vidro glass sr-wa" href="https://wa.me/5532991266162?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Impera%20e%20gostaria%20de%20falar%20com%20um%20consultor." target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.7.7.7-2.6-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-3 3.4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3l-.4-.3-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg><span>Falar com um consultor</span></a>
   </div>
 
-  <nav class="trilho glass" aria-label="Atalhos do showroom">
-    <button type="button" class="trilho-btn" data-alvo="aerea" aria-label="Visão geral"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span class="dica glass">Visão geral</span></button>
-    <button type="button" class="trilho-btn ativo" data-alvo="planta" aria-label="Planta"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></svg><span class="dica glass">Planta</span></button>
-    <button type="button" class="trilho-btn" data-alvo="sim" aria-label="Simulação"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg><span class="dica glass">Simulação</span></button>
-    <button type="button" class="trilho-btn" data-alvo="local" aria-label="Localização"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg><span class="dica glass">Localização</span></button>
-    <button type="button" class="trilho-btn" data-alvo="galeria" aria-label="Galeria"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg><span class="dica glass">Galeria</span></button>
+  <nav class="trilho glass" aria-label="Controles do showroom">
+    <button type="button" class="trilho-btn" data-acao="geral" aria-label="Ver o empreendimento inteiro"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span class="dica glass">Visão geral</span></button>
+    <button type="button" class="trilho-btn" data-acao="planta" aria-label="Planta em tela cheia"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></svg><span class="dica glass">Planta em tela cheia</span></button>
+    <span class="trilho-sep" aria-hidden="true"></span>
+    <button type="button" class="trilho-btn trilho-chave ativo" data-chave="sim" aria-pressed="true" aria-label="Simulação"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg><span class="dica glass" data-dica-on="Ocultar simulação" data-dica-off="Mostrar simulação">Ocultar simulação</span></button>
+    <button type="button" class="trilho-btn trilho-chave" data-chave="local" aria-pressed="false" aria-label="Localização"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg><span class="dica glass" data-dica-on="Ocultar localização" data-dica-off="Mostrar localização">Mostrar localização</span></button>
+    <button type="button" class="trilho-btn trilho-chave" data-chave="galeria" aria-pressed="false" aria-label="Galeria"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg><span class="dica glass" data-dica-on="Ocultar galeria" data-dica-off="Mostrar galeria">Mostrar galeria</span></button>
   </nav>
 
   <div class="sr-ui">
-    <section class="janela glass" aria-labelledby="sr-h1">
+    <section class="janela glass oculta-local oculta-galeria" aria-labelledby="sr-h1">
       <h1 id="sr-h1" class="vh">Chalé: empreendimento de lazer em Região de Muriaé, MG</h1>
-      <button type="button" class="folha-alca" aria-label="Expandir o painel" aria-expanded="false"><span></span></button>
-
-      <div class="card c-aerea" data-card="aerea" role="button" tabindex="0" aria-label="Ampliar a vista aérea">
-        <canvas class="aerea-canvas"></canvas>
-        <div class="aerea-grad"></div>
-        <span class="chip glass chip-vivo"><i class="ponto"></i>Vista aérea 3D</span>
-        <span class="aerea-relogio">Sobrevoo · <time data-relogio>00:00:00</time></span>
-        <div class="aerea-nome"><strong data-t="curto" class="rola">Chalé</strong><span data-t="tipo" class="rola">Empreendimento de lazer</span></div>
-        <span class="selo-ilustr">Representação ilustrativa</span>
-        <div class="aerea-lote glass" aria-hidden="true"><strong data-al-tit></strong><span data-al-sub></span></div>
-      </div>
-
-      <div class="card c-lote" data-card="lote">
-        <span class="lote-ico"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M4 11h16M12 7v12"/><path d="M12 3v4"/></svg></span>
-        <div class="lote-txt"><strong class="rola" data-lote-tit>Escolha um lote</strong><span class="rola" data-lote-sub>na planta ao lado</span></div>
-        <a class="btn-redondo btn-wa-ouro" data-lote-wa href="https://wa.me/5532991266162?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Impera%20e%20gostaria%20de%20falar%20com%20um%20consultor." target="_blank" rel="noopener" aria-label="Falar sobre este lote no WhatsApp"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.7.7.7-2.6-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-3 3.4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3l-.4-.3-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg></a>
-      </div>
-
-      <div class="folha-abas" role="tablist" aria-label="Seções do painel">
-        <button type="button" role="tab" class="folha-aba ativa" data-painel="planta" aria-selected="true">Planta</button><button type="button" role="tab" class="folha-aba" data-painel="sim" aria-selected="false">Simulação</button><button type="button" role="tab" class="folha-aba" data-painel="local" aria-selected="false">Localização</button><button type="button" role="tab" class="folha-aba" data-painel="galeria" aria-selected="false">Galeria</button>
-      </div>
-      <div class="folha-corpo">
-      <div class="card c-planta" data-card="planta">
-        <div class="card-cab">
-          <div>
-            <h2 class="card-tit rola" data-t="tituloPlanta">Chalé</h2>
-            <ul class="legenda" aria-label="Legenda"></ul>
+      <div class="col-esq">
+        <div class="card c-aerea" data-card="aerea" role="button" tabindex="0" aria-label="Ampliar a vista aérea">
+          <canvas class="aerea-canvas"></canvas>
+          <div class="aerea-grad"></div>
+          <span class="chip glass chip-vivo"><i class="ponto"></i>Vista aérea 3D</span>
+          <span class="aerea-relogio">Sobrevoo · <time data-relogio>00:00:00</time></span>
+          <span class="selo-ilustr">Representação ilustrativa</span>
+          <div class="casa-tipo glass" role="group" aria-label="Casa simulada no lote">
+            <button type="button" class="ativo" data-casa="terrea" aria-pressed="true">Casa térrea</button><button type="button" data-casa="sobrado" aria-pressed="false">Sobrado</button>
           </div>
-          <button type="button" class="btn-redondo btn-girar" data-acao="ampliar-planta" aria-label="Ampliar a planta"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <div class="aerea-nome"><strong data-t="curto" class="rola">Chalé</strong><span data-t="tipo" class="rola">Empreendimento de lazer</span></div>
+          <div class="c-lote glass" data-card="lote">
+            <span class="lote-ico"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M4 11h16M12 7v12"/><path d="M12 3v4"/></svg></span>
+            <div class="lote-txt"><strong class="rola" data-lote-tit>Escolha um lote</strong><span class="rola" data-lote-sub>na planta ao lado</span></div>
+            <a class="btn-redondo btn-wa-ouro" data-lote-wa href="https://wa.me/5532991266162?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Impera%20e%20gostaria%20de%20falar%20com%20um%20consultor." target="_blank" rel="noopener" aria-label="Falar sobre este lote no WhatsApp"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.7.7.7-2.6-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-3 3.4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3l-.4-.3-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg></a>
+          </div>
         </div>
-        <div class="planta-area">
-          <div class="planta-svg"></div>
-          <div class="apresenta" hidden>
-            <div class="apresenta-foto"><img alt="" loading="lazy"></div>
-            <div class="apresenta-txt">
-              <p class="apresenta-status"></p>
-              <p class="apresenta-resumo"></p>
-              <ul class="apresenta-dif"></ul>
-              <a class="btn btn-ouro btn-p apresenta-cta" target="_blank" rel="noopener" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.7.7.7-2.6-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-3 3.4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3l-.4-.3-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg>Receber o material completo</a>
+        <button type="button" class="btn btn-ouro btn-escolher" data-escolher><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></svg><span data-escolher-txt>Receber o material completo</span></button>
+        <div class="linha-inf">
+          <div class="card c-local" data-card="local">
+            <svg class="local-mapa" viewBox="0 0 240 110" aria-hidden="true">
+              <g class="ruas"><path d="M-10 78 C 40 70, 80 40, 130 46 S 210 70, 250 30"/><path d="M60 -10 C 70 30, 90 70, 84 120"/><path d="M150 -10 C 140 30, 170 60, 160 120"/><path d="M-10 30 C 50 26, 120 20, 250 12" class="fina"/><path d="M0 100 C 60 96, 160 104, 250 92" class="fina"/></g>
+              <g class="pino"><circle cx="124" cy="46" r="14" class="pulso"/><circle cx="124" cy="46" r="5"/></g>
+            </svg>
+            <div class="local-cab"><h2 class="card-tit-p">Localização</h2><span class="rola" data-t="local">Região de Muriaé, MG</span></div>
+            <ul class="distancias" data-revisar><li><span>Centro de Muriaé</span><b>20 min</b></li><li><span>Cachoeira</span><b>5 min</b></li><li><span>BR-116</span><b>15 min</b></li></ul>
+            <a class="link-ouro local-link" data-mapa target="_blank" rel="noopener" href="https://www.google.com/maps/search/Chal%C3%A9%20Regi%C3%A3o%20de%20Muria%C3%A9%2C%20MG">Abrir no mapa <svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+          </div>
+          <div class="pilha-sim">
+            <div class="card c-sim" data-card="sim">
+              <div class="sim-topo"><span class="sim-ico"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg></span><span class="sim-rot" data-revisar>Simulação ilustrativa</span></div>
+              <div class="sim-corpo">
+                <div class="sim-entrada" role="group" aria-label="Entrada">
+                  <span>Entrada</span>
+                  <button type="button" class="chip-ent" data-entrada="10">10%</button><button type="button" class="chip-ent ativo" data-entrada="20">20%</button><button type="button" class="chip-ent" data-entrada="30">30%</button>
+                </div>
+                <p class="sim-parcela" aria-live="polite"><span data-sim="n">60×</span> <strong data-sim="parcela">R$ 0</strong></p>
+                <p class="sim-linha"><span>Valor <b data-sim="valor">R$ 0</b></span><span>Total <b data-sim="total">R$ 0</b></span></p>
+              </div>
+              <a class="btn-escuro" data-sim="wa" href="#" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.7.7.7-2.6-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-3 3.4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3l-.4-.3-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg>Enviar simulação</a>
+              <p class="sim-nota" data-revisar>Simulação ilustrativa, taxa de 0,9% a.m.</p>
+            </div>
+            <div class="card c-prazo" data-card="prazo">
+              <div class="prazo-trilho" role="slider" tabindex="0" aria-label="Prazo em meses" aria-valuemin="12" aria-valuemax="120" aria-valuenow="60" aria-valuetext="60 meses">
+                <div class="prazo-fill"><span class="prazo-ico"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span></div>
+                <span class="prazo-txt"><b data-prazo>60</b> meses</span>
+              </div>
             </div>
           </div>
         </div>
-        <p class="planta-arraste">Arraste para o lado para ver a planta inteira.</p>
       </div>
-
-      <div class="card c-local" data-card="local">
-        <svg class="local-mapa" viewBox="0 0 240 110" aria-hidden="true">
-          <g class="ruas"><path d="M-10 78 C 40 70, 80 40, 130 46 S 210 70, 250 30"/><path d="M60 -10 C 70 30, 90 70, 84 120"/><path d="M150 -10 C 140 30, 170 60, 160 120"/><path d="M-10 30 C 50 26, 120 20, 250 12" class="fina"/><path d="M0 100 C 60 96, 160 104, 250 92" class="fina"/></g>
-          <g class="pino"><circle cx="124" cy="46" r="14" class="pulso"/><circle cx="124" cy="46" r="5"/></g>
-        </svg>
-        <div class="local-cab"><h2 class="card-tit-p">Localização</h2><span class="rola" data-t="local">Região de Muriaé, MG</span></div>
-        <ul class="distancias" data-revisar><li><span>Centro de Muriaé</span><b>20 min</b></li><li><span>Cachoeira</span><b>5 min</b></li><li><span>BR-116</span><b>15 min</b></li></ul>
-        <a class="link-ouro local-link" data-mapa target="_blank" rel="noopener" href="https://www.google.com/maps/search/Chal%C3%A9%20Regi%C3%A3o%20de%20Muria%C3%A9%2C%20MG">Abrir no mapa <svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-      </div>
-
-      <div class="card c-sim" data-card="sim">
-        <div class="sim-topo"><span class="sim-ico"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg></span><span class="sim-rot" data-revisar>Simulação ilustrativa</span></div>
-        <div class="sim-entrada" role="group" aria-label="Entrada">
-          <span>Entrada</span>
-          <button type="button" class="chip-ent" data-entrada="10">10%</button><button type="button" class="chip-ent ativo" data-entrada="20">20%</button><button type="button" class="chip-ent" data-entrada="30">30%</button>
+      <div class="col-dir">
+        <div class="card c-planta" data-card="planta" role="region" aria-labelledby="tit-planta">
+          <div class="card-cab">
+            <div>
+              <h2 id="tit-planta" class="card-tit rola" data-t="tituloPlanta">Chalé</h2>
+              <ul class="legenda" aria-label="Legenda"></ul>
+            </div>
+            <button type="button" class="btn-redondo btn-girar" data-acao="ampliar-planta" aria-label="Ampliar a planta"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            <button type="button" class="btn-redondo modal-fechar" data-fechar-planta aria-label="Fechar a planta">×</button>
+          </div>
+          <div class="planta-area">
+            <div class="planta-svg"></div>
+            <div class="apresenta" hidden>
+              <div class="apresenta-foto"><img alt="" loading="lazy"></div>
+              <div class="apresenta-txt">
+                <p class="apresenta-status"></p>
+                <p class="apresenta-resumo"></p>
+                <ul class="apresenta-dif"></ul>
+                <a class="btn btn-ouro btn-p apresenta-cta" target="_blank" rel="noopener" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.7.7.7-2.6-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-3 3.4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3l-.4-.3-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg>Receber o material completo</a>
+              </div>
+            </div>
+          </div>
+          <div class="zoom-ctrl"><button type="button" class="btn-redondo" data-zoom="-1" aria-label="Diminuir a planta">−</button><button type="button" class="btn-redondo" data-zoom="1" aria-label="Aumentar a planta">+</button></div>
+          <div class="modal-lote" aria-live="polite">
+            <p class="ml-tit" data-ml-tit>Toque em um lote verde</p>
+            <p class="ml-sub" data-ml-sub>Os lotes disponíveis estão em verde.</p>
+            <div class="ml-acoes">
+              <button type="button" class="btn btn-ouro btn-p" data-ml="mapa">Ver no mapa</button>
+              <button type="button" class="btn btn-contorno btn-p" data-ml="sim">Simular</button>
+              <a class="btn btn-contorno btn-p" data-ml="wa" target="_blank" rel="noopener" href="https://wa.me/5532991266162?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Impera%20e%20gostaria%20de%20falar%20com%20um%20consultor."><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.7.7.7-2.6-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-3 3.4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3l-.4-.3-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg>Quero este lote</a>
+            </div>
+          </div>
         </div>
-        <p class="sim-parcela" aria-live="polite"><span data-sim="n">60×</span> <strong data-sim="parcela">R$ 0</strong></p>
-        <p class="sim-linha"><span>Valor <b data-sim="valor">R$ 0</b></span><span>Total <b data-sim="total">R$ 0</b></span></p>
-        <a class="btn-escuro" data-sim="wa" href="#" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.7.7.7-2.6-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-3 3.4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3l-.4-.3-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg>Enviar simulação</a>
-        <p class="sim-nota" data-revisar>Simulação ilustrativa, taxa de 0,9% a.m.</p>
-      </div>
-
-      <div class="card c-prazo" data-card="prazo">
-        <div class="prazo-trilho" role="slider" tabindex="0" aria-label="Prazo em meses" aria-valuemin="12" aria-valuemax="120" aria-valuenow="60" aria-valuetext="60 meses">
-          <div class="prazo-fill"><span class="prazo-ico"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span></div>
-          <span class="prazo-txt"><b data-prazo>60</b> meses</span>
-        </div>
-      </div>
-
-      <div class="card c-galeria" data-card="galeria">
-        <button type="button" class="gal-foto" aria-label="Ver imagem ampliada"><img alt="" data-gal-img><span class="gal-cortina"></span></button>
-        <div class="gal-info">
-          <div class="gal-topo"><span class="chip glass"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>Galeria</span><span class="gal-cont" data-gal-cont>1 / 4</span></div>
-          <div><p class="gal-leg rola" data-gal-leg>Vista aérea</p><p class="gal-tipo rola" data-gal-tipo>Representação ilustrativa</p></div>
-          <div class="gal-barra"><span></span></div>
-          <div class="gal-ctrl">
-            <button type="button" class="btn-sem" data-gal="ant" aria-label="Imagem anterior"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-            <button type="button" class="btn-redondo btn-marfim" data-gal="play" aria-label="Pausar a apresentação"><svg class="ico ico-l ico-pausa" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14" stroke-width="2.4"/></svg><svg class="ico ico-l ico-play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7Z" fill="currentColor"/></svg></button>
-            <button type="button" class="btn-sem" data-gal="prox" aria-label="Próxima imagem"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="card c-galeria" data-card="galeria">
+          <button type="button" class="gal-foto" aria-label="Ver imagem ampliada"><img alt="" data-gal-img><span class="gal-cortina"></span></button>
+          <div class="gal-info">
+            <div class="gal-topo"><span class="chip glass"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>Galeria</span><span class="gal-cont" data-gal-cont>1 / 4</span></div>
+            <div><p class="gal-leg rola" data-gal-leg>Vista aérea</p><p class="gal-tipo rola" data-gal-tipo>Representação ilustrativa</p></div>
+            <div class="gal-barra"><span></span></div>
+            <div class="gal-ctrl">
+              <button type="button" class="btn-sem" data-gal="ant" aria-label="Imagem anterior"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <button type="button" class="btn-redondo btn-marfim" data-gal="play" aria-label="Pausar a apresentação"><svg class="ico ico-l ico-pausa" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14" stroke-width="2.4"/></svg><svg class="ico ico-l ico-play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7Z" fill="currentColor"/></svg></button>
+              <button type="button" class="btn-sem" data-gal="prox" aria-label="Próxima imagem"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+            </div>
           </div>
         </div>
       </div>
-      </div>
-      <a class="cta-lote btn btn-ouro" data-cta-lote href="https://wa.me/5532991266162?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Impera%20e%20gostaria%20de%20falar%20com%20um%20consultor." target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.7.7.7-2.6-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-3 3.4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3l-.4-.3-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg>Quero este lote</a>
     </section>
+  </div>
+
+  <div class="barra-fixa">
+    <button type="button" class="btn btn-ouro" data-escolher><span data-escolher-txt>Receber o material completo</span></button>
+    <a class="btn-redondo btn-wa-ouro" data-barra-wa href="https://wa.me/5532991266162?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Impera%20e%20gostaria%20de%20falar%20com%20um%20consultor." target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.7.7.7-2.6-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-3 3.4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3l-.4-.3-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg></a>
   </div>
 
   <div class="aviso glass" role="status" aria-live="polite"><span class="aviso-ok"><svg class="ico ico-l" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></span><span data-aviso></span></div>
@@ -251,9 +266,9 @@
 </footer>
 <a class="wa-flutuante" href="https://wa.me/5532991266162?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Impera%20e%20gostaria%20de%20falar%20com%20um%20consultor." target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.7.7.7-2.6-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-3 3.4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3l-.4-.3-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg></a>
 <script type="application/json" id="impera-config">{"whatsapp":"5532991266162","taxaMensal":0.009,"ativo":"chale","raiz":"../../","empreendimentos":[{"slug":"villa-real","de":"do","em":"no","nome":"Loteamento Villa Real","curto":"Villa Real","tipo":"Loteamento residencial","status":"Lotes à venda","local":"Muriaé, MG","cena":"loteamento","planta":{"seed":11,"colunas":3,"linhas":2,"lotes":16,"areaBase":250,"precoM2":340,"especiais":{"2,1":"verde"}},"valorRef":85000,"distancias":[["Centro de Muriaé","6 min"],["Hospital","9 min"],["BR-116","4 min"]],"imagem":"https://imperaincorporacoes.com.br/wp-content/uploads/elementor/thumbs/VILA-REAL-rxk1ex7kg5qm0wbrnp2556dnbvdd2iddqc91kpwirk.png","resumo":"Lotes planos com infraestrutura completa, a poucos minutos do centro de Muriaé.","diferenciais":["Lotes a partir de 250 m²","Asfalto e meio-fio","Rede de água, esgoto e energia","Parcelamento direto com a incorporadora","Área verde no loteamento"],"revisar":["tipo","status","local","resumo","descricao","diferenciais","fatos","planta","distancias","valorRef"]},{"slug":"jardins","de":"do","em":"no","nome":"Jardins","curto":"Jardins","tipo":"Loteamento residencial","status":"Lançamento","local":"Muriaé, MG","cena":"loteamento","planta":{"seed":23,"colunas":4,"linhas":2,"lotes":12,"areaBase":300,"precoM2":310,"especiais":{"1,0":"verde","2,1":"lazer"}},"valorRef":93000,"distancias":[["Centro de Muriaé","8 min"],["Escolas","5 min"],["BR-116","7 min"]],"imagem":"https://imperaincorporacoes.com.br/wp-content/uploads/elementor/thumbs/01-jardins-ru6q4fcrttztcorvlwnrk85fqn1ia4ylb8hlcj9jwg.png","resumo":"Bairro planejado com lotes amplos e áreas verdes entre as quadras.","diferenciais":["Lotes a partir de 300 m²","Praças e áreas verdes","Calçadas arborizadas","Condições de lançamento"],"revisar":["tipo","status","local","resumo","descricao","diferenciais","fatos","planta","distancias","valorRef"]},{"slug":"aldeia-do-lago","de":"da","em":"na","nome":"Aldeia do Lago","curto":"Aldeia do Lago","tipo":"Condomínio fechado","status":"Últimas unidades","local":"Muriaé, MG","cena":"loteamento","planta":{"seed":37,"colunas":3,"linhas":2,"lotes":10,"areaBase":360,"precoM2":390,"portaria":true,"especiais":{"1,0":"lago"}},"valorRef":140000,"distancias":[["Centro de Muriaé","10 min"],["Supermercado","6 min"],["BR-116","5 min"]],"imagem":"https://imperaincorporacoes.com.br/wp-content/uploads/elementor/thumbs/ALDEIA-ru6q1f9bzvvu9j4w53xo3hfffbuaoy1gkdgr5ppts0.png","resumo":"Condomínio fechado com portaria e lotes ao redor de um lago.","diferenciais":["Portaria controlada","Lago central","Lotes a partir de 360 m²","Área de lazer comum"],"revisar":["tipo","status","local","resumo","descricao","diferenciais","fatos","planta","distancias","valorRef"]},{"slug":"chale","de":"do","em":"no","nome":"Chalé","curto":"Chalé","tipo":"Empreendimento de lazer","status":"Em estruturação","local":"Região de Muriaé, MG","cena":"chale","planta":null,"valorRef":280000,"distancias":[["Centro de Muriaé","20 min"],["Cachoeira","5 min"],["BR-116","15 min"]],"imagem":"https://imperaincorporacoes.com.br/wp-content/uploads/elementor/thumbs/FOTO-ru6jo1p68bvv36bgjgk54v70tcerbyfip2c65vte68.png","resumo":"Projeto de chalés para descanso e renda com locação de temporada.","diferenciais":["Uso próprio ou locação","Cercado de natureza","Gestão de locação opcional"],"revisar":["tipo","status","local","resumo","descricao","diferenciais","fatos","distancias","valorRef"]},{"slug":"cristo-redentor","de":"do","em":"no","nome":"Complexo Cristo Redentor Muriaé","curto":"Complexo Cristo Redentor","tipo":"Complexo turístico e comercial","status":"Em estruturação","local":"Muriaé, MG","cena":"cristo","planta":null,"valorRef":180000,"distancias":[["Centro de Muriaé","7 min"],["Rodoviária","9 min"],["BR-116","6 min"]],"imagem":"https://imperaincorporacoes.com.br/wp-content/uploads/elementor/thumbs/Complexo-Cristo-Redentor-Muriae-ru6qhtjz7ubwsnbge73dlcgwhb0syv4w5j5ojhel8g.png","resumo":"Projeto turístico e comercial em torno de um dos pontos mais conhecidos da cidade.","diferenciais":["Espaços comerciais","Mirante e área de visitação","Oportunidade para investidores e parceiros"],"revisar":["tipo","status","local","resumo","descricao","diferenciais","fatos","distancias","valorRef"]}]}</script>
-<script src="../../assets/js/planta.js?v=mxm5m7i1" defer></script>
-<script src="../../assets/js/cena3d.js?v=mxm5m7i1" defer></script>
-<script src="../../assets/js/site.js?v=mxm5m7i1" defer></script>
-<script src="../../assets/js/showroom.js?v=mxm5m7i1" defer></script>
+<script src="../../assets/js/planta.js?v=mxm6ghcm" defer></script>
+<script src="../../assets/js/cena3d.js?v=mxm6ghcm" defer></script>
+<script src="../../assets/js/site.js?v=mxm6ghcm" defer></script>
+<script src="../../assets/js/showroom.js?v=mxm6ghcm" defer></script>
 </body>
 </html>

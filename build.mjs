@@ -2,6 +2,8 @@
 // Uso: node build.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { gerarModelosCasa } from './src/casa3d.mjs';
+import { readFileSync } from 'node:fs';
+const LOGO = JSON.parse(readFileSync(new URL('./src/logo-partes.json', import.meta.url), 'utf8'));
 import { empresa, empreendimentos, areasDeInteresse, GOOGLE_MAPS_CHAVE, MURIAE } from './src/dados.mjs';
 
 // Enquanto for demonstração, o site pede ao Google para não indexar. Para a versão oficial: OFICIAL=1 node build.mjs
@@ -281,6 +283,45 @@ function contato(origem) {
 </section>`;
 }
 
+// Abertura: logo vetorizada (arco, colunas, nome) com a foto do fundador como marca d'água.
+// Ao rolar, a abertura se desfaz e revela o showroom.
+function abertura() {
+  const s = 0.9, tx = 644 - 218.25 * s, ty = -289.8;
+  const letras = Object.entries(LOGO.letras).map(([c, d], i) => `<g class="ab-l" style="--i:${i}">${d}</g>`).join('');
+  const sub = LOGO.sub.map((d) => `<path d="${d}"/>`).join('');
+  return `
+<section class="abertura" id="abertura" aria-label="Impera Incorporações">
+  <div class="ab-palco">
+    <div class="ab-foto" style="--foto:url('${empresa.fotoResponsavel}')" role="img" aria-label="${esc(empresa.responsavel.nome)}, fundador da Impera"></div>
+    <div class="ab-vinheta"></div>
+    <div class="ab-centro">
+      <svg class="ab-logo" viewBox="330 -276 630 548" role="img" aria-label="Impera Incorporações">
+        <defs>
+          <linearGradient id="ab-brilho" gradientUnits="userSpaceOnUse" x1="330" y1="0" x2="960" y2="0" gradientTransform="translate(-760 0)">
+            <stop offset="0" stop-color="#b3a477" stop-opacity="0"/><stop offset=".42" stop-color="#f6e7bd" stop-opacity="0"/><stop offset=".5" stop-color="#fff4d6" stop-opacity=".95"/><stop offset=".58" stop-color="#f6e7bd" stop-opacity="0"/><stop offset="1" stop-color="#b3a477" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g class="ab-icone" transform="translate(${tx.toFixed(2)} ${ty}) scale(${s})">
+          <path class="ab-arco ab-arco-ext" d="${LOGO.arcoExt}" pathLength="1"/>
+          <path class="ab-arco ab-arco-int" d="${LOGO.arcoInt}" pathLength="1"/>
+          <path class="ab-col ab-col-e" d="${LOGO.colE}"/><path class="ab-col ab-col-d" d="${LOGO.colD}"/><path class="ab-col ab-col-c" d="${LOGO.colC}"/>
+        </g>
+        <g class="ab-nome">${letras}</g>
+        <g class="ab-reg">${LOGO.reg}</g>
+        <g class="ab-sub">${sub}</g>
+        <g class="ab-luz" fill="url(#ab-brilho)" aria-hidden="true">
+          <g transform="translate(${tx.toFixed(2)} ${ty}) scale(${s})"><path d="${LOGO.colE}"/><path d="${LOGO.colD}"/><path d="${LOGO.colC}"/></g>
+          ${Object.values(LOGO.letras).join('')}${sub}
+        </g>
+      </svg>
+      <p class="ab-frase">Credibilidade para construir. Parceria para crescer.</p>
+    </div>
+    <p class="ab-assina"><strong>${esc(empresa.responsavel.nome)}</strong><span>Fundador · ${esc(empresa.responsavel.creci)}</span></p>
+    <button type="button" class="ab-rolar" data-ab-entrar><span>Role para entrar</span><i aria-hidden="true"></i></button>
+  </div>
+</section>`;
+}
+
 function pagina({ raiz, ativo, titulo, descricao, caminho, h1, corpo, jsonld, real = false }) {
   const url = empresa.site + '/' + caminho;
   return `<!doctype html>
@@ -308,6 +349,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
 </head>
 <body class="pg-showroom${real ? ' pg-mapa' : ''}">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+${caminho === '' || caminho === 'mapa/' ? abertura() : ''}
 <header class="topo">
   <div class="topo-in">
     <a class="marca" href="${raiz}" aria-label="Impera Incorporações, página inicial"><span class="marca-nome">IMPERA</span><span class="marca-sub">Incorporações</span></a>
@@ -328,7 +370,8 @@ ${rodape(raiz)}
 <script type="application/json" id="impera-config">${config(ativo, raiz, real)}</script>
 <script src="${raiz}assets/js/planta.js?v=${V}" defer></script>
 <script src="${raiz}assets/js/cena3d.js?v=${V}" defer></script>
-<script src="${raiz}assets/js/site.js?v=${V}" defer></script>
+${caminho === '' || caminho === 'mapa/' ? `<script src="${raiz}assets/js/abertura.js?v=${V}" defer></script>
+` : ''}<script src="${raiz}assets/js/site.js?v=${V}" defer></script>
 <script src="${raiz}assets/js/showroom.js?v=${V}" defer></script>
 </body>
 </html>

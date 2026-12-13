@@ -641,6 +641,10 @@
       gl.bindVertexArray(null);
     }
 
+    // zoom do usuário (Ctrl + rolagem): multiplica a distância da câmera
+    let zoomUsuario = 1, zoomAtual = 1;
+    const zoom = (fator) => { zoomUsuario = Math.min(2.2, Math.max(0.3, zoomUsuario * fator)); return zoomUsuario; };
+
     // t em segundos; a órbita completa leva 60 s e volta ao enquadramento inicial
     function quadro(t, extra = {}) {
       if (!mundo) return;
@@ -652,7 +656,9 @@
       const ang = 0.6 + (t / 60) * Math.PI * 2;
       // telas estreitas (celular em pé) precisam de mais distância para mostrar o entorno
       const f = Math.pow(Math.max(1, 1.45 / (canvas.width / canvas.height)), 0.85);
-      const olho = [cam.alvo[0] + Math.cos(ang) * cam.raio * f, cam.alvo[1] + cam.alt * f, cam.alvo[2] + Math.sin(ang) * cam.raio * f];
+      zoomAtual = lerp(zoomAtual, zoomUsuario, extra.instantaneo ? 1 : 1 - Math.exp(-dt * 6));
+      const z = f * zoomAtual;
+      const olho = [cam.alvo[0] + Math.cos(ang) * cam.raio * z, cam.alvo[1] + cam.alt * z, cam.alvo[2] + Math.sin(ang) * cam.raio * z];
       const alvo = [cam.alvo[0], cam.alvo[1] + (lote ? 2 : 6), cam.alvo[2]];
       if (obra && obra.t0 === null) obra.t0 = t;
       desenhar(olho, alvo, canvas.width, canvas.height, 0.5 + 0.5 * Math.sin(t * 3), obra ? t - obra.t0 : 99);
@@ -679,7 +685,7 @@
       return url;
     }
 
-    return { carregar, focar, casa, quadro, capturar, tamanho, gl, estado: () => ({ obra: !!obra, t0: obra?.t0, lote: loteAtual?.id }) };
+    return { carregar, focar, casa, quadro, capturar, tamanho, gl, zoom, estado: () => ({ obra: !!obra, t0: obra?.t0, lote: loteAtual?.id }) };
   }
 
   window.Cena3D = { iniciar };

@@ -288,7 +288,7 @@
       // o cartão se recolhe e a atenção vai para o mapa
       if (document.body.classList.contains('planta-aberta')) fecharPlanta();
       if (janela.classList.contains('exp-planta')) expandir(null);
-      if (celular.matches) window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' });
+      if (celular.matches) irAoPalco();
       if (mapaReal && cAerea.dataset.vista === 'real') mapaReal.lote(l, tipoCasa());
       cAerea.animate([{ boxShadow: '0 0 0 0 rgba(226,197,139,0)' }, { boxShadow: '0 0 0 3px rgba(226,197,139,.9)' }, { boxShadow: '0 0 0 0 rgba(226,197,139,0)' }], { duration: 1400, easing: 'ease-out' });
     }
@@ -431,6 +431,13 @@
     });
   }
   cAerea.addEventListener('click', (e) => { if (celular.matches || e.target.closest('.c-lote, .casa-tipo, .modo-vista, .mapa-real')) return; expandir('aerea'); });
+  // Ctrl + rolagem aproxima ou afasta a maquete 3D (no mapa real o próprio mapa trata)
+  let dicaZoom = false;
+  cAerea.addEventListener('wheel', (e) => {
+    if (cAerea.dataset.vista === 'real') return;
+    if (e.ctrlKey || e.metaKey) { e.preventDefault(); motor?.zoom?.(Math.exp(e.deltaY * 0.0018)); return; }
+    if (!dicaZoom && !celular.matches) { dicaZoom = true; avisar('Use Ctrl + rolagem para aproximar a maquete'); }
+  }, { passive: false });
   cAerea.addEventListener('keydown', (e) => { if (e.target === cAerea && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); expandir('aerea'); } });
   $('[data-acao="ampliar-planta"]').addEventListener('click', () => expandir('planta'));
 
@@ -468,7 +475,7 @@
   const irPara = (el) => el.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
   $$('[data-nav]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.nav;
-    if (k === 'mapa') window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' });
+    if (k === 'mapa') irAoPalco();
     else if (k === 'sim') irPara($('.c-sim'));
     else if (k === 'galeria') irPara($('.c-galeria'));
     else if (k === 'lote') abrirPlanta();
@@ -479,14 +486,14 @@
   const fecharSeletor = () => { lista.hidden = true; seletor.setAttribute('aria-expanded', 'false'); };
   seletor.addEventListener('click', () => { lista.hidden = false; seletor.setAttribute('aria-expanded', 'true'); $('.sl-item.ativo', lista)?.focus(); });
   $('[data-fechar-seletor]').addEventListener('click', fecharSeletor);
-  lista.addEventListener('click', (e) => { const it = e.target.closest('.sl-item'); if (!it) return; fecharSeletor(); trocar(it.dataset.aba); window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' }); });
+  lista.addEventListener('click', (e) => { const it = e.target.closest('.sl-item'); if (!it) return; fecharSeletor(); trocar(it.dataset.aba); irAoPalco(); });
   $$('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
     zoomI = Math.max(0, Math.min(ZOOMS.length - 1, zoomI + Number(b.dataset.zoom)));
     $('.c-planta').style.setProperty('--zoom', ZOOMS[zoomI]);
   }));
   $('[data-ml="mapa"]').addEventListener('click', () => {
     fecharPlanta();
-    window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' });
+    irAoPalco();
     if (loteSel) { motor?.focar(loteSel); if (mapaReal && cAerea.dataset.vista === 'real') mapaReal.lote(loteSel, tipoCasa()); }
   });
   $('[data-ml="sim"]').addEventListener('click', () => {
@@ -514,14 +521,26 @@
     const falhou = () => { definirVista('maquete'); $('.modo-vista').hidden = true; avisar('Não foi possível carregar o mapa real agora. Mostrando a maquete.'); };
     window.gm_authFailure = falhou;
     const alvo = (emp) => (emp.coord ? { lat: emp.coord[0], lng: emp.coord[1] } : { lat: cfg.mapa.cidade[0], lng: cfg.mapa.cidade[1] });
-    let mapa = null, tipo = null, marcador = null, ultimo = null;
+    let mapa = null, tipo = null, marcador = null, ultimo = null, camToken = 0;
     const camera = (emp, perto) => ({ center: { ...alvo(emp), altitude: emp.altitude || 215 }, range: emp.coord ? (perto ? 380 : 1150) : 6500, tilt: perto ? 62 : 58, heading: perto ? 35 : 20 });
     function girar(emp, perto) {
       if (tipo !== '3d' || reduzir) return;
+      const tok = ++camToken;
       mapa.addEventListener('gmp-animationend', () => {
-        if (ultimo !== emp.slug) return;
+        if (ultimo !== emp.slug || tok !== camToken) return;
         mapa.flyCameraAround({ camera: camera(emp, perto), durationMillis: 90000, repeatCount: 1 });
       }, { once: true });
+    }
+    // o usuário assume a câmera: para a órbita automática e trata Ctrl + rolagem como zoom
+    function controleUsuario(host) {
+      const parar = () => { camToken++; try { mapa.stopCameraAnimation?.(); } catch (e) {} };
+      ['pointerdown', 'touchstart'].forEach((ev) => host.addEventListener(ev, parar, { capture: true, passive: true }));
+      host.addEventListener('wheel', (e) => {
+        if (!(e.ctrlKey || e.metaKey) || tipo !== '3d') return;
+        e.preventDefault(); e.stopPropagation(); parar();
+        const r = mapa.range || 1000;
+        mapa.range = Math.min(20000, Math.max(25, r * Math.exp(e.deltaY * 0.0022)));
+      }, { capture: true, passive: false });
     }
     function marcar(emp, Marker3DElement) {
       if (marcador) marcador.remove();
@@ -555,6 +574,7 @@
         mapa = new Map3DElement({ center: { ...cidade, altitude: 215 }, range: 9000, tilt: 45, heading: 0, mode: 'SATELLITE', defaultUIHidden: true });
         caixa.append(mapa);
         tipo = '3d';
+        controleUsuario(mapa);
         setTimeout(() => ir(atual), reduzir ? 0 : 1200);
       } catch (e3d) {
         try {
@@ -657,8 +677,9 @@
         e.el = el; mapa.append(el); obraEls.push(el);
       });
       mapa.flyCameraTo({ endCamera: cam, durationMillis: reduzir ? 0 : 2600 });
+      const tok = ++camToken;
       setTimeout(() => mapa.addEventListener('gmp-animationend', () => {
-        if (id !== obraId || reduzir) return;
+        if (id !== obraId || tok !== camToken || reduzir) return;
         mapa.flyCameraAround({ camera: cam, durationMillis: 70000, repeatCount: 1 });
       }, { once: true }), 400);
       if (statusObra) { statusObra.hidden = false; statusObra.classList.remove('fim'); }
@@ -742,11 +763,18 @@
     avisar(pl ? `${atual.curto}: ${pl.contagem.disp} lotes disponíveis` : `${atual.curto}: ${atual.status.toLowerCase()}`);
   }
 
+  /* ---------- abertura: o showroom só faz a entrada quando o visitante chega até ele ---------- */
+  function irAoPalco() { window.scrollTo({ top: palco.getBoundingClientRect().top + window.scrollY, behavior: reduzir ? 'auto' : 'smooth' }); }
+  const temAbertura = !!document.getElementById('abertura');
+  const quandoEntrar = (fn) => {
+    if (!temAbertura || window.ImperaAbertura?.entrou()) fn();
+    else window.addEventListener('impera:entrou', fn, { once: true });
+  };
+
   /* ---------- modo apresentação (?apresentacao): escolhe um lote sozinho ---------- */
   if (/[?&]apresentacao\b/.test(location.search)) {
     const escolher = () => { const l = planta?.lotes.filter((x) => x.status === 'disp')[5]; if (l) selecionarLote(l); };
-    if (mapaReal) setTimeout(escolher, 7000);
-    else setTimeout(escolher, 3600);
+    quandoEntrar(() => setTimeout(escolher, mapaReal ? 4500 : 3600));
   }
 
   /* ---------- início ---------- */
@@ -757,10 +785,10 @@
   S('parcela')._v = 0; S('valor')._v = 0; S('total')._v = 0;
   if (reduzir || modoRec) { palco.classList.remove('intro'); calcular(); }
   else {
-    requestAnimationFrame(() => requestAnimationFrame(() => {
+    quandoEntrar(() => requestAnimationFrame(() => requestAnimationFrame(() => {
       palco.classList.add('abrindo'); palco.classList.remove('intro');
       setTimeout(calcular, 1400);
       setTimeout(() => palco.classList.remove('abrindo'), 2800);
-    }));
+    })));
   }
 })();

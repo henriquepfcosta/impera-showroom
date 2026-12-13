@@ -32,28 +32,70 @@
     corpo.classList.toggle('em-abertura', !fim);
     if (p > 0.45) avisarEntrada();
   }
+  // topo do showroom: é onde a rolagem "trava" um instante antes de seguir para o resto da página
+  const palco = document.querySelector('.palco');
+  const topoPalco = () => Math.round((palco ? palco.getBoundingClientRect().top + window.scrollY : ab.offsetHeight));
+
+  // trava: por um instante, ignora rolagem para baixo (inclusive a inércia do touchpad),
+  // para o visitante assentar no showroom antes de continuar a página
+  let trava = 0, travaIni = 0;
+  const travado = () => performance.now() < trava;
+  const raiz = document.documentElement;
+  function soltarQuandoPassar() {
+    if (travado()) setTimeout(soltarQuandoPassar, 80);
+    else raiz.classList.remove('travado');
+  }
+  function travar(ms) {
+    const t = performance.now(); travaIni = t; trava = t + ms;
+    if (!raiz.classList.contains('travado')) { raiz.classList.add('travado'); setTimeout(soltarQuandoPassar, 80); }
+  }
+  function estender() { const t = performance.now(); if (t - travaIni < 2600) trava = Math.max(trava, t + 260); }
+  window.addEventListener('wheel', (e) => {
+    if (travado() && e.deltaY > 0) { e.preventDefault(); estender(); }
+  }, { passive: false });
+  let toqueY = 0;
+  window.addEventListener('touchstart', (e) => { toqueY = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (travado() && e.touches[0].clientY < toqueY) { e.preventDefault(); estender(); }
+  }, { passive: false });
+  window.addEventListener('keydown', (e) => {
+    if (travado() && ['PageDown', 'ArrowDown', ' ', 'End'].includes(e.key) && !e.target.closest?.('input, textarea, select')) e.preventDefault();
+  });
+
+  // links internos (#contato, pular para o conteúdo) passam direto, sem trava
+  let livre = 0;
+  document.addEventListener('click', (e) => { if (e.target.closest?.('a[href*="#"]')) livre = performance.now() + 1500; }, true);
+
   // se a rolagem parar no meio da transição, completa o movimento na direção em que o visitante ia
   let ultimoY = window.scrollY, direcao = 1, parada = 0, auto = false;
   function assentar() {
-    const y = window.scrollY, h = ab.offsetHeight;
-    if (auto || y <= 2 || y >= h - 2 || y > h) return;
+    const y = window.scrollY, alvo = topoPalco();
+    if (auto || y <= 2 || y >= alvo - 2 || performance.now() < livre) return;
     auto = true;
-    window.scrollTo({ top: direcao > 0 ? h : 0, behavior: reduzir ? 'auto' : 'smooth' });
+    if (direcao > 0) travar(1500);
+    window.scrollTo({ top: direcao > 0 ? alvo : 0, behavior: reduzir ? 'auto' : 'smooth' });
     setTimeout(() => { auto = false; }, 900);
   }
   window.addEventListener('scroll', () => {
     if (!pedido) pedido = requestAnimationFrame(atualizar);
-    const y = window.scrollY;
+    const y = window.scrollY, alvo = topoPalco();
     if (y !== ultimoY) direcao = y > ultimoY ? 1 : -1;
+    // passou direto do topo do showroom vindo da abertura: volta para o topo e segura
+    if (direcao > 0 && ultimoY < alvo - 2 && y > alvo + 2 && performance.now() > livre) {
+      travar(1100);
+      window.scrollTo({ top: alvo, behavior: 'auto' });
+      ultimoY = alvo;
+      return;
+    }
     ultimoY = y;
     clearTimeout(parada);
-    parada = setTimeout(assentar, 180);
+    parada = setTimeout(assentar, 160);
   }, { passive: true });
   window.addEventListener('resize', atualizar);
   atualizar();
   if (location.hash) avisarEntrada();
 
-  const entrar = () => window.scrollTo({ top: ab.offsetHeight, behavior: reduzir ? 'auto' : 'smooth' });
+  const entrar = () => { travar(1500); window.scrollTo({ top: topoPalco(), behavior: reduzir ? 'auto' : 'smooth' }); };
   ab.querySelector('[data-ab-entrar]').addEventListener('click', entrar);
 
   // brilho dourado que atravessa a logo depois que ela se forma, e de novo de tempos em tempos

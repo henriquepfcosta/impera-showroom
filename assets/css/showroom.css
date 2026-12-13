@@ -398,6 +398,8 @@ p.rola, strong.rola, h2.rola { display: block; }
 }
 
 /* ---------- abertura (logo + foto do fundador) ---------- */
+html { scrollbar-gutter: stable; }
+html.travado { overflow: hidden; }
 .abertura { position: relative; height: 100svh; min-height: 520px; z-index: 45; }
 .ab-palco { --p: 0; position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; overflow: hidden; color: var(--marfim); font-family: var(--sans); }
 .ab-palco::before { content: ''; position: absolute; inset: 0; background: radial-gradient(110% 85% at 50% 42%, #22413c 0%, #19312d 46%, #0f1a16 100%); opacity: calc(1 - max(0, (var(--p) - .2) / .8)); }

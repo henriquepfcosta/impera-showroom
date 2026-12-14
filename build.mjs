@@ -334,7 +334,7 @@ function pagina({ raiz, ativo, titulo, descricao, caminho, h1, corpo, jsonld, re
 <head>
 <meta charset="utf-8">
 <script>document.documentElement.classList.add('js')</script>
-<script>/* modo de gravação (?gravar): permite capturar o canvas do mapa 3D em vídeo */(()=>{if(!/[?&]gravar\b/.test(location.search))return;window.__canvases=[];const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){if(/webgl/.test(t)){o=Object.assign({},o,{preserveDrawingBuffer:true});window.__canvases.push(this)}return g.call(this,t,o)};const a=Element.prototype.attachShadow;Element.prototype.attachShadow=function(o){return a.call(this,Object.assign({},o,{mode:'open'}))}})()</script>
+<script>/* modo de gravação (?gravar): permite capturar o canvas do mapa 3D em vídeo */(()=>{if(!/[?&]gravar(&|$)/.test(location.search))return;window.__canvases=[];const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){if(/webgl/.test(t)){o=Object.assign({},o,{preserveDrawingBuffer:true});window.__canvases.push(this)}return g.call(this,t,o)};const a=Element.prototype.attachShadow;Element.prototype.attachShadow=function(o){return a.call(this,Object.assign({},o,{mode:'open'}))}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(descricao)}">
